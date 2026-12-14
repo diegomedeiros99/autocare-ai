@@ -17,6 +17,7 @@ Versões e dependências ficam em `gradle/libs.versions.toml`; adicione bibliote
 ## Padrões
 Nomes em português para o domínio (sintoma, sistema, urgencia).
 Toda regra nova em `domain/` ganha teste em `app/src/test`.
+Ao aplicar a skill testing-setup: sem Hilt (fakes passados à mão pelas interfaces), sem testes de tela por screenshot (o plugin é depreciado no AGP 9.4.1) e foco em testes unitários JVM do `domain/`.
 
 ## Restrições
 - Nunca sugerir reparo caseiro em freios, direção ou superaquecimento.
