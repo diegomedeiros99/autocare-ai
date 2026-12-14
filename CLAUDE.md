@@ -42,7 +42,7 @@ No Windows, use `gradlew.bat` (PowerShell) ou `./gradlew` (Git Bash).
 - `.claude/hooks/log_prompts.py` (UserPromptSubmit) anexa cada prompt a `docs/prompt_history.txt`.
 
 ## Fluxo Spec Kit
-Skills `speckit-*` (specify → clarify → plan → tasks → analyze → implement), com scripts em `.specify/scripts/powershell/`. A constituição (`.specify/memory/constitution.md`) ainda é o template sem preencher.
+Skills `speckit-*` (specify → clarify → plan → tasks → analyze → implement), com scripts em `.specify/scripts/powershell/`. A constituição (`.specify/memory/constitution.md`, v1.0.0) define os 5 princípios inegociáveis, a stack e os portões de qualidade; consulte-a antes de planejar features.
 
 ## Comportamento
 Ser direto. Após mudar `domain/`, rodar `./gradlew testDebugUnitTest`.

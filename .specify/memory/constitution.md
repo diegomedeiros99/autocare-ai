@@ -1,50 +1,96 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# AutoCare AI Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Segurança Primeiro (INEGOCIÁVEL)
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+- Sintoma classificado como crítico MUST resultar em encaminhamento para oficina.
+- São críticos, no mínimo, sintomas nos sistemas de freios, direção e superaquecimento do motor;
+  a lista só cresce por emenda a esta constituição.
+- O app MUST NOT sugerir reparo caseiro, improviso ou "dá para rodar assim" para sintoma crítico,
+  nem quando o modelo generativo ou a base técnica o fizerem; a regra de domínio prevalece.
+- A decisão de criticidade MUST viver em `domain/` (ex.: ActionMap), ser determinística e não
+  depender só da saída do modelo.
+- A regra de criticidade combina a tag `critico` do registro recuperado e o campo `noul` de
+  `bloqueio_oficina` do Gemini Decisions (>= 0,5); o modelo generativo (Gemini Flash) nunca
+  decide a criticidade.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+Justificativa: um conselho errado em freio ou direção pode causar acidente; o custo de
+encaminhar a mais é baixo, o de encaminhar a menos é inaceitável.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Resposta Rastreável: Fonte e Camada (INEGOCIÁVEL)
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+- Toda resposta exibida ao usuário MUST citar a fonte (registro da base técnica) e a camada
+  de onde veio: Específica (modelo), Perfil (perfil de veículo) ou Genérica.
+- Resposta sem fonte identificável MUST NOT ser exibida como diagnóstico; o app informa que não
+  há base suficiente e sugere oficina.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Justificativa: o usuário precisa saber o quanto a orientação vale para o carro dele.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. Geração Ancorada na Base Técnica (INEGOCIÁVEL)
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+- A IA generativa MUST responder apenas com base nos trechos recuperados pelo Retriever (RAG).
+- O prompt MUST conter os trechos recuperados e instruir o modelo a recusar o que não estiver
+  neles; conhecimento geral do modelo MUST NOT ser apresentado como orientação.
+- Se a recuperação não trouxer trechos relevantes, o app MUST NOT chamar a geração livre:
+  responde que não encontrou informação e aplica o Princípio I quando couber.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+Justificativa: evita alucinação em tema de segurança e mantém o Princípio II verificável.
+
+### IV. Regra de Domínio Testada com Fakes (INEGOCIÁVEL)
+
+- Toda regra nova ou alterada em `domain/` MUST ganhar teste unitário JVM em `app/src/test`.
+- Clientes externos (Decisions, Embedding, Gemini) MUST ficar atrás de interfaces; os testes
+  usam fakes passados à mão, sem rede, sem Hilt e sem frameworks de injeção.
+- `./gradlew testDebugUnitTest` MUST passar antes de qualquer commit que toque `domain/`.
+- Os Princípios I a III MUST ter testes que os exercitem (ex.: sintoma de freio nunca gera
+  reparo caseiro; resposta sempre traz camada; sem trechos, sem geração).
+
+Justificativa: as garantias de segurança só valem se forem verificadas automaticamente.
+
+### V. Segredos Fora do Código (INEGOCIÁVEL)
+
+- A chave de API MUST ser lida apenas de `BuildConfig.GEMINI_API_KEY`, gerado em
+  `app/build.gradle.kts` a partir de configuração local não versionada.
+- Nenhuma chave, token ou credencial MUST aparecer em código-fonte, testes, documentação,
+  histórico do git ou base técnica.
+- Arquivos de configuração local com segredos MUST NOT ser lidos, editados ou commitados por
+  ferramentas automatizadas; os hooks do projeto que os protegem MUST NOT ser contornados.
+
+Justificativa: chave vazada em APK ou repositório é comprometida para sempre.
+
+## Stack e Restrições Técnicas
+
+- Linguagem e UI: Kotlin 2.x e Jetpack Compose.
+- Arquitetura: MVVM simples com ViewModel e StateFlow. Pacotes sob `br.com.autocare`:
+  `data/` (clientes de API), `domain/` (ActionMap, Retriever, regras), `ui/`.
+- Rede e serialização: OkHttp e kotlinx.serialization.
+- Proibidos: Hilt (ou outro framework de DI), Room, Navigation e qualquer biblioteca depreciada.
+  Adotar um deles exige emenda a esta constituição.
+- Dependências declaradas em `gradle/libs.versions.toml` e referenciadas via `libs.*`.
+- Plataforma: minSdk 26, compileSdk/targetSdk 37, Java 11.
+- Nomes do domínio em português (sintoma, sistema, urgencia).
+
+## Fluxo de Desenvolvimento e Portões de Qualidade
+
+- Features seguem o fluxo Spec Kit: specify → clarify → plan → tasks → analyze → implement.
+- O "Constitution Check" do plano MUST verificar explicitamente os cinco princípios; qualquer
+  violação bloqueia a feature até ser removida ou aprovada por emenda.
+- Portões antes do commit: `./gradlew testDebugUnitTest` verde; `./gradlew :app:lintDebug` sem
+  erros novos quando houver mudança em UI ou build.
+- Foco de testes: unitários JVM do `domain/`; testes de tela por screenshot não são usados.
+- Alterações na base técnica (`app/src/main/assets/base_tecnica.json`) MUST preservar fonte e
+  camada de cada registro.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- Esta constituição prevalece sobre outras práticas do projeto; `CLAUDE.md` é o guia de
+  execução no dia a dia e MUST permanecer coerente com ela.
+- Emendas: alteração documentada neste arquivo, com Sync Impact Report, revisão do impacto nos
+  artefatos Spec Kit em andamento e atualização de versão e data.
+- Versionamento semântico: MAJOR para remoção ou redefinição incompatível de princípio; MINOR
+  para princípio ou seção nova ou ampliação material; PATCH para redação e esclarecimentos.
+- Conformidade: toda revisão de código e todo `/speckit-analyze` MUST checar os princípios;
+  complexidade além da stack definida MUST ser justificada no plano.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-14 | **Last Amended**: 2026-12-14
