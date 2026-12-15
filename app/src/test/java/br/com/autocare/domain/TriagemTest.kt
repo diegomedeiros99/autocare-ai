@@ -336,4 +336,23 @@ class TriagemTest {
             .consultar(consulta)
         assertEquals("motor falhando", recebido)
     }
+
+    // ---- US5 ----
+
+    @Test
+    fun `nota de uso severo chega ao Respondido sem mudar o registro escolhido`() = runTest {
+        val generica = registroTeste("oleo-gen", "oleo", embedding = vetorComum)
+        val perfil = registroTeste("oleo-perfil", "oleo", Camada.PERFIL,
+            aplicaA = AplicaA(usoSevero = true), embedding = floatArrayOf(0f, 1f, 0f))
+        val onix = registroTeste("oleo-onix", "oleo", Camada.ESPECIFICA,
+            aplicaA = AplicaA(modelo = Modelo.ONIX.valorBase), embedding = floatArrayOf(0f, 1f, 0f))
+
+        val r = triagem(listOf(generica, perfil, onix))
+            .consultar(Consulta(sintoma = "troca de oleo", modelo = Modelo.ONIX, usoSevero = true))
+            as ResultadoTriagem.Respondido
+
+        assertEquals("oleo-onix", r.registro.id)
+        assertEquals(NotaUsoSevero("orientacao de oleo-perfil", "fonte de oleo-perfil"), r.notaUsoSevero)
+        assertSame(onix, gemini.ultimoTrecho)
+    }
 }

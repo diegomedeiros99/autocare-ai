@@ -1,10 +1,12 @@
 package br.com.autocare.domain
 
+import br.com.autocare.data.BaseTecnicaLoader
 import br.com.autocare.fakes.registroTeste
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
+import java.io.File
 
 class RetrieverTest {
 
@@ -85,5 +87,56 @@ class RetrieverTest {
         assertEquals("oleo-onix", semUso.escolhido.id)
         val comUso = retriever.recuperar(floatArrayOf(1f, 0f, 0f), Modelo.ONIX, usoSevero = true)!!
         assertEquals("oleo-onix", comUso.escolhido.id)
+    }
+
+    // --- US5: base real, grupo troca_oleo (data-model.md "Compatibilidade", SC-005) ---
+
+    private val baseReal: List<RegistroBase> by lazy {
+        File("src/main/assets/base_tecnica.json").inputStream().use(BaseTecnicaLoader::carregar)
+    }
+
+    /** Força o melhor registro usando o vetor do próprio registro como consulta. */
+    private fun recuperarReal(idMelhor: String, modelo: Modelo, usoSevero: Boolean): Recuperacao {
+        val vetor = baseReal.first { it.id == idMelhor }.embedding
+        val r = Retriever(baseReal, LIMIAR_SIMILARIDADE).recuperar(vetor, modelo, usoSevero)
+        assertNotNull(r)
+        assertEquals(idMelhor, r!!.melhor.id)
+        return r
+    }
+
+    @Test
+    fun `troca_oleo OUTRO sem uso severo escolhe lubrificacao-02 sem nota`() {
+        val r = recuperarReal("lubrificacao-02", Modelo.OUTRO, usoSevero = false)
+        assertEquals("lubrificacao-02", r.escolhido.id)
+        assertNull(r.notaUsoSevero)
+    }
+
+    @Test
+    fun `troca_oleo OUTRO com uso severo escolhe lubrificacao-04 sem nota`() {
+        val r = recuperarReal("lubrificacao-02", Modelo.OUTRO, usoSevero = true)
+        assertEquals("lubrificacao-04", r.escolhido.id)
+        assertNull(r.notaUsoSevero)
+    }
+
+    @Test
+    fun `troca_oleo ONIX sem uso severo escolhe lubrificacao-05 sem nota`() {
+        val r = recuperarReal("lubrificacao-02", Modelo.ONIX, usoSevero = false)
+        assertEquals("lubrificacao-05", r.escolhido.id)
+        assertNull(r.notaUsoSevero)
+    }
+
+    @Test
+    fun `troca_oleo ONIX com uso severo escolhe lubrificacao-05 com nota de lubrificacao-04`() {
+        val r = recuperarReal("lubrificacao-02", Modelo.ONIX, usoSevero = true)
+        assertEquals("lubrificacao-05", r.escolhido.id)
+        val perfil = baseReal.first { it.id == "lubrificacao-04" }
+        assertEquals(NotaUsoSevero(perfil.orientacao, perfil.fonte), r.notaUsoSevero)
+    }
+
+    @Test
+    fun `grupo sem Perfil com uso severo nao tem nota`() {
+        val r = recuperarReal("motor_ignicao-03", Modelo.ONIX, usoSevero = true)
+        assertEquals("motor_ignicao-03", r.escolhido.id)
+        assertNull(r.notaUsoSevero)
     }
 }

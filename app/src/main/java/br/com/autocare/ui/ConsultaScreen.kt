@@ -17,12 +17,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
@@ -31,6 +33,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -45,6 +48,7 @@ import br.com.autocare.R
 import br.com.autocare.domain.Camada
 import br.com.autocare.domain.Classificacao
 import br.com.autocare.domain.Modelo
+import br.com.autocare.domain.NotaUsoSevero
 import br.com.autocare.domain.RegistroBase
 import br.com.autocare.domain.Resposta
 import br.com.autocare.domain.ResultadoTriagem
@@ -68,6 +72,8 @@ fun ConsultaScreen(viewModel: ConsultaViewModel) {
         aoEditarSintoma = viewModel::editarSintoma,
         aoConsultar = viewModel::consultar,
         aoTentarDeNovo = viewModel::tentarDeNovo,
+        aoAbrirAjuda = viewModel::abrirAjuda,
+        aoFecharAjuda = viewModel::fecharAjuda,
     )
 }
 
@@ -79,7 +85,11 @@ private fun ConsultaConteudo(
     aoEditarSintoma: (String) -> Unit,
     aoConsultar: () -> Unit,
     aoTentarDeNovo: () -> Unit,
+    aoAbrirAjuda: () -> Unit,
+    aoFecharAjuda: () -> Unit,
 ) {
+    if (estado.ajudaAberta) DialogoAjuda(aoFecharAjuda)
+
     Scaffold(
         topBar = { BarraSuperior() },
         containerColor = MaterialTheme.colorScheme.background,
@@ -100,7 +110,10 @@ private fun ConsultaConteudo(
             if (alerta) BlocoAlerta()
 
             // Bloco 3 (+ 4 no botão)
-            CardConsulta(estado, aoEscolherModelo, aoAlternarUsoSevero, aoEditarSintoma, aoConsultar)
+            CardConsulta(
+                estado, aoEscolherModelo, aoAlternarUsoSevero, aoEditarSintoma, aoConsultar,
+                aoAbrirAjuda,
+            )
 
             // Bloco 5: junto com o resultado e, se houver, com o alerta vermelho
             if (resultado.avisoAmarelo()) BlocoAviso()
@@ -109,6 +122,7 @@ private fun ConsultaConteudo(
                 null -> Unit
                 is ResultadoTriagem.Respondido -> CardResultado(r.classificacao, alerta) {
                     BlocoResposta(r.resposta)
+                    r.notaUsoSevero?.let { BlocoNotaUsoSevero(it) }
                     Selo(r.registro)
                 }
                 is ResultadoTriagem.SemInformacao -> CardResultado(r.classificacao, alerta) {
@@ -215,6 +229,7 @@ private fun CardConsulta(
     aoAlternarUsoSevero: (Boolean) -> Unit,
     aoEditarSintoma: (String) -> Unit,
     aoConsultar: () -> Unit,
+    aoAbrirAjuda: () -> Unit,
 ) {
     CardBorda {
         Text(stringResource(R.string.rotulo_modelo), style = MaterialTheme.typography.labelLarge)
@@ -233,7 +248,16 @@ private fun CardConsulta(
             )
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.uso_severo), modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.uso_severo))
+            IconButton(onClick = aoAbrirAjuda) {
+                Icon(
+                    painterResource(R.drawable.ic_info),
+                    contentDescription = stringResource(R.string.ajuda_uso_severo),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            Spacer(Modifier.weight(1f))
             Switch(
                 checked = estado.usoSevero,
                 onCheckedChange = aoAlternarUsoSevero,
@@ -342,6 +366,30 @@ private fun BlocoResposta(resposta: Resposta) {
     }
 }
 
+// 7d: nota de uso severo, com texto e fonte do registro de Perfil (FR-009a)
+@Composable
+private fun BlocoNotaUsoSevero(nota: NotaUsoSevero) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        shape = RoundedCornerShape(8.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(stringResource(R.string.nota_uso_severo), style = MaterialTheme.typography.labelLarge)
+            Text(nota.texto, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                stringResource(R.string.selo_fonte, nota.fonte),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
 @Composable
 private fun Selo(registro: RegistroBase) {
     HorizontalDivider(color = MaterialTheme.colorScheme.outline)
@@ -384,6 +432,29 @@ private fun BlocoErro(tipo: TipoFalha, aoTentarDeNovo: () -> Unit) {
             Text(stringResource(R.string.tentar_de_novo))
         }
     }
+}
+
+// ---- Diálogo de ajuda do uso severo (FR-002) ----
+
+@Composable
+private fun DialogoAjuda(aoFechar: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = aoFechar,
+        confirmButton = {
+            TextButton(onClick = aoFechar) { Text(stringResource(R.string.ajuda_fechar)) }
+        },
+        icon = { Icon(painterResource(R.drawable.ic_info), contentDescription = null) },
+        title = { Text(stringResource(R.string.ajuda_titulo)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.ajuda_intro))
+                listOf(
+                    R.string.ajuda_condicao_1, R.string.ajuda_condicao_2, R.string.ajuda_condicao_3,
+                    R.string.ajuda_condicao_4, R.string.ajuda_condicao_5,
+                ).forEach { Text(stringResource(it)) }
+            }
+        },
+    )
 }
 
 // ---- Auxiliares ----

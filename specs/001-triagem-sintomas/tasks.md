@@ -257,7 +257,7 @@ Regras gerais para todas as tarefas:
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T046 [P] [US5] Acrescentar a `test/domain/RetrieverTest.kt`, com registros reais do grupo `troca_oleo` carregados por `BaseTecnicaLoader`, a tabela de data-model.md "Compatibilidade":
+- [X] T046 [P] [US5] Acrescentar a `test/domain/RetrieverTest.kt`, com registros reais do grupo `troca_oleo` carregados por `BaseTecnicaLoader`, a tabela de data-model.md "Compatibilidade":
   - OUTRO/não → lubrificacao-02;
   - OUTRO/sim → lubrificacao-04, sem nota;
   - ONIX/não → lubrificacao-05;
@@ -266,12 +266,12 @@ Regras gerais para todas as tarefas:
 
 ### Implementation for User Story 5
 
-- [ ] T047 [US5] Implementar a nota de uso severo em `main/domain/Retriever.kt` (FR-009a, research.md R7): quando `usoSevero` está marcado, o escolhido não é Perfil e o grupo tem variante Perfil compatível, preencher `NotaUsoSevero` com a `orientacao` e a `fonte` dessa variante. O registro escolhido não muda. Propagar a nota em `Respondido` em `main/domain/Triagem.kt`. Fazer T046 passar.
-- [ ] T048 [P] [US5] Adicionar a `app/src/main/res/values/strings.xml` o título do diálogo de ajuda, as 5 condições da spec (anda e para no trânsito; trajetos de até 6 km; terra ou areia; táxi ou similar; carro parado por mais de 2 dias) e o rótulo da nota de uso severo.
-- [ ] T049 [US5] Em `main/ui/ConsultaViewModel.kt` e `main/ui/ConsultaScreen.kt`:
+- [X] T047 [US5] Implementar a nota de uso severo em `main/domain/Retriever.kt` (FR-009a, research.md R7): quando `usoSevero` está marcado, o escolhido não é Perfil e o grupo tem variante Perfil compatível, preencher `NotaUsoSevero` com a `orientacao` e a `fonte` dessa variante. O registro escolhido não muda. Propagar a nota em `Respondido` em `main/domain/Triagem.kt`. Fazer T046 passar.
+- [X] T048 [P] [US5] Adicionar a `app/src/main/res/values/strings.xml` o título do diálogo de ajuda, as 5 condições da spec (anda e para no trânsito; trajetos de até 6 km; terra ou areia; táxi ou similar; carro parado por mais de 2 dias) e o rótulo da nota de uso severo.
+- [X] T049 [US5] Em `main/ui/ConsultaViewModel.kt` e `main/ui/ConsultaScreen.kt`:
   - ícone `ic_info` ao lado de "Uso severo", que abre um diálogo com a lista (data-model.md `ConsultaUiState.ajudaAberta`);
   - bloco 7d: nota de uso severo com texto e fonte, entre a resposta e o selo (layout do Stitch; selo conforme a spec, não "Perfil" com Onix).
-- [ ] T050 [US5] Rodar `./gradlew testDebugUnitTest`.
+- [X] T050 [US5] Rodar `./gradlew testDebugUnitTest`.
 
 **Checkpoint**: todas as histórias funcionais.
 

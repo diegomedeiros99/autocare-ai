@@ -41,6 +41,10 @@ class ConsultaViewModel(private val triagem: Triagem) : ViewModel() {
 
     fun editarSintoma(texto: String) = _estado.update { it.copy(sintoma = texto) }
 
+    fun abrirAjuda() = _estado.update { it.copy(ajudaAberta = true) }
+
+    fun fecharAjuda() = _estado.update { it.copy(ajudaAberta = false) }
+
     fun consultar() {
         val atual = _estado.value
         if (!atual.podeConsultar) return

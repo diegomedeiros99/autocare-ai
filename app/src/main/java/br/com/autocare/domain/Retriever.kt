@@ -33,13 +33,24 @@ class Retriever(
             ?: return null
         if (similaridade < limiar) return null
 
-        val escolhido = base
-            .filter { it.grupo == melhor.grupo && compativel(it, modelo, usoSevero) }
-            .minByOrNull { it.camada.ordem }
-            ?: melhor
+        val compativeis = base.filter { it.grupo == melhor.grupo && compativel(it, modelo, usoSevero) }
+        val escolhido = compativeis.minByOrNull { it.camada.ordem } ?: melhor
 
-        // A nota de uso severo (FR-009a) entra na US5.
-        return Recuperacao(melhor, similaridade, escolhido, notaUsoSevero = null)
+        return Recuperacao(melhor, similaridade, escolhido, notaUsoSevero(escolhido, compativeis, usoSevero))
+    }
+
+    /**
+     * FR-009a, research.md R7: com uso severo marcado e o escolhido fora da camada Perfil, a nota
+     * traz a orientação e a fonte da variante Perfil compatível do mesmo grupo. O escolhido não muda.
+     */
+    private fun notaUsoSevero(
+        escolhido: RegistroBase,
+        compativeis: List<RegistroBase>,
+        usoSevero: Boolean,
+    ): NotaUsoSevero? {
+        if (!usoSevero || escolhido.camada == Camada.PERFIL) return null
+        val perfil = compativeis.firstOrNull { it.camada == Camada.PERFIL } ?: return null
+        return NotaUsoSevero(perfil.orientacao, perfil.fonte)
     }
 
     private fun compativel(r: RegistroBase, modelo: Modelo, usoSevero: Boolean): Boolean =

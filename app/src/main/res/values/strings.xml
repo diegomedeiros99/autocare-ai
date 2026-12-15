@@ -34,6 +34,18 @@
     <string name="aviso_titulo">Precisamos de mais detalhes</string>
     <string name="aviso_texto">Não deu para identificar bem o sistema afetado. Para uma orientação melhor, conte quando o problema acontece, que tipo de ruído aparece e se alguma luz acendeu no painel.</string>
 
+    <!-- US5: uso severo -->
+    <string name="ajuda_uso_severo">O que é uso severo?</string>
+    <string name="ajuda_titulo">Uso severo</string>
+    <string name="ajuda_intro">Marque uso severo se o carro costuma:</string>
+    <string name="ajuda_condicao_1">• andar e parar no trânsito;</string>
+    <string name="ajuda_condicao_2">• fazer trajetos de até 6 km;</string>
+    <string name="ajuda_condicao_3">• rodar em terra ou areia;</string>
+    <string name="ajuda_condicao_4">• ser usado como táxi ou similar;</string>
+    <string name="ajuda_condicao_5">• ficar parado por mais de 2 dias.</string>
+    <string name="ajuda_fechar">Entendi</string>
+    <string name="nota_uso_severo">Uso severo</string>
+
     <!-- US3: fora do domínio -->
     <string name="fora_de_escopo">Esta pergunta não parece ser sobre manutenção de veículos. Descreva um sintoma do carro, como um ruído, uma luz no painel ou um comportamento ao dirigir.</string>
 
