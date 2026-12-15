@@ -39,13 +39,14 @@ OkHttp MockWebServer. Sem Hilt, Room, Navigation (constituição).
 
 **Project Type**: mobile-app (um módulo `:app`).
 
-**Performance Goals**: resultado completo em até 10 s em rede móvel comum (SC-004): até 3 chamadas
-de rede em sequência. Busca local: 17 × 768 multiplicações, desprezível.
+**Performance Goals**: resultado completo em até 10 s numa consulta sem novas tentativas, medida no
+emulador com a rede do computador (SC-004): até 3 chamadas de rede em sequência. O prazo por
+tentativa é 15 s e as novas tentativas (até 3) podem passar da meta; ficam fora dela. Busca local: 17 × 768 multiplicações, desprezível.
 
 **Constraints**: chave só via `BuildConfig.GEMINI_API_KEY`; sem reparo caseiro no alerta
 vermelho; resposta só a partir do trecho; online obrigatório.
 
-**Scale/Scope**: 1 tela, ~7 classes de produção, 1 script de calibração.
+**Scale/Scope**: 1 tela, ~15 arquivos de produção (estrutura abaixo), 1 script de calibração.
 
 APIs confirmadas via Context7 em 2026-12-14 (detalhes em [research.md](research.md) R1 e R2):
 
@@ -100,12 +101,13 @@ app/src/main/java/br/com/autocare/
 ├── MainActivity.kt                # monta dependências à mão e a ViewModel factory
 ├── domain/
 │   ├── Modelos.kt                 # Consulta, Modelo, Camada, RegistroBase, Classificacao, ResultadoTriagem, Resposta…
-│   ├── Clientes.kt                # interfaces DecisionsClient, EmbeddingClient, GeminiClient
+│   ├── Clientes.kt                # interfaces DecisionsClient, EmbeddingClient, GeminiClient; FalhaHttp
+│   ├── LimiarSimilaridade.kt      # LIMIAR_SIMILARIDADE = 0.74 (research.md R4)
 │   ├── ActionMap.kt               # FR-005, 006, 007, 010, 010a (limiares)
 │   ├── Retriever.kt               # cosseno, limiar, variante por grupo, nota de uso severo
 │   └── Triagem.kt                 # orquestração do fluxo
 ├── data/
-│   ├── GeminiHttp.kt              # OkHttpClient, base URL, header da chave, Json
+│   ├── GeminiHttp.kt              # OkHttpClient, header da chave, timeouts de 15 s, novas tentativas, chave mascarada nos logs
 │   ├── DecisionsClientHttp.kt     # + DTOs e parser
 │   ├── EmbeddingClientHttp.kt
 │   ├── GeminiClientHttp.kt        # prompt ancorado + SEM_INFORMACAO
@@ -113,6 +115,7 @@ app/src/main/java/br/com/autocare/
 └── ui/
     ├── ConsultaViewModel.kt       # StateFlow<ConsultaUiState>
     ├── ConsultaScreen.kt          # layout do contrato ui-consulta
+    ├── Apresentacao.kt            # regras de exibição FR-014a/FR-014b
     └── theme/                     # Color.kt/Theme.kt: paleta neutra, sem dynamic color
 
 app/src/main/res/
@@ -125,6 +128,8 @@ app/src/test/java/br/com/autocare/
 ├── domain/TriagemTest.kt          # fakes que contam chamadas
 ├── data/DecisionsParserTest.kt
 ├── data/BaseTecnicaLoaderTest.kt
+├── data/GeminiHttpTest.kt         # MockWebServer: timeouts e novas tentativas
+├── ui/ApresentacaoTest.kt
 └── fakes/Fakes.kt
 app/src/test/resources/decisions_resposta.json   # cópia do exemplo real
 ```

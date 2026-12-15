@@ -6,7 +6,7 @@ Fontes externas consultadas via MCP Context7 (biblioteca `/websites/ai_google_de
 documentação oficial em ai.google.dev, consultada em 2026-12-14) e via MCP Stitch (projeto
 "AutoCare AI Diagnostic Assistant", 5 telas em tema claro).
 
-## R1. Modelo Gemini Flash para geração de texto
+## R1. Modelo Gemini Flash-Lite para geração de texto
 
 - **Decision** (revista em 2026-12-15, [ADR 0007](../../docs/decisions/0007-geracao-gemini-3-5-flash-lite.md)):
   `gemini-3.5-flash-lite`, endpoint
@@ -123,7 +123,7 @@ documentação oficial em ai.google.dev, consultada em 2026-12-14) e via MCP Sti
 
 ## R5. Conteúdo da resposta com alerta vermelho (FR-012)
 
-- **Decision**: com alerta vermelho ativo, o app **não chama** o Gemini Flash. A resposta exibida
+- **Decision**: com alerta vermelho ativo, o app **não chama** o Gemini Flash-Lite. A resposta exibida
   é montada de forma determinística: texto fixo de encaminhamento à oficina (string do app) +
   `orientacao` do registro escolhido + `causas` do registro, com selo e fonte.
 - **Rationale**: FR-012 exige que nenhuma sugestão de reparo caseiro apareça "independentemente
@@ -133,7 +133,7 @@ documentação oficial em ai.google.dev, consultada em 2026-12-14) e via MCP Sti
 - **Alternatives considered**: (a) chamar o Flash com instrução "não sugira reparo": depende do
   modelo obedecer, não testável; (b) chamar e filtrar palavras-chave: frágil.
 
-## R6. Ancoragem e "sem informação" no Gemini Flash (FR-011)
+## R6. Ancoragem e "sem informação" no Gemini Flash-Lite (FR-011)
 
 - **Decision**: `systemInstruction` com as regras (responder em português, só com base no trecho,
   sem conhecimento externo, sem reparo caseiro em freios/direção/superaquecimento); o trecho vai

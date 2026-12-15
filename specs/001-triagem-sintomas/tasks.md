@@ -154,7 +154,7 @@ Regras gerais para todas as tarefas:
 
 ## Phase 4: User Story 2 - Alerta vermelho para sintoma crítico (Priority: P1)
 
-**Goal**: `noul >= 0,5`, registro crítico ou sistema crítico (freios, direcao_suspensao, arrefecimento) com confiança >= 0,6 → alerta vermelho (constituição v1.1.0). Nesse caso não há chamada ao Gemini Flash; a resposta é a orientação curada com as causas (research.md R5).
+**Goal**: `noul >= 0,5`, registro crítico ou sistema crítico (freios, direcao_suspensao, arrefecimento) com confiança >= 0,6 → alerta vermelho (constituição v1.1.0). Nesse caso não há chamada ao Gemini Flash-Lite; a resposta é a orientação curada com as causas (research.md R5).
 
 **Independent Test**: com fakes, cada um dos três sinais sozinho ativa o alerta; o caso 0,12/0,88 não ativa; com alerta, `FakeGemini` tem 0 chamadas (SC-001).
 
@@ -187,6 +187,7 @@ Regras gerais para todas as tarefas:
   - `SemInformacao` com alerta: bloco 2 + mensagem de "não há informação" com sugestão de oficina.
   O vermelho só aparece nesses elementos.
 - [X] T033 [US2] Rodar `./gradlew testDebugUnitTest`.
+- [X] T033a [US2] Regras de exibição (2026-12-15, caso "barulho estranho"), em `main/ui/Apresentacao.kt` com `test/ui/ApresentacaoTest.kt`: FR-014a (com alerta vermelho, sem faixa de urgência) e FR-014b (`fora_de_escopo` que segue o fluxo → chip "Sistema não identificado"). Aplicadas em `main/ui/ConsultaScreen.kt` (7a, 7b). Commit `e94a3c3`.
 
 **Checkpoint**: Princípio I garantido e coberto por teste.
 

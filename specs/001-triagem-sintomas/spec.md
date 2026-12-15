@@ -150,7 +150,7 @@ e conferir qual registro e qual selo aparecem.
 4. **Given** modelo "Onix 1.0 2020-2024" e uso severo marcado, **When** o melhor registro pertence
    ao grupo "troca de óleo", **Then** a resposta usa o registro Específico do Onix (selo
    "Específica") e, junto, aparece uma nota curta com as condições de uso severo tiradas da
-   variante de Perfil do grupo, com a fonte dela (manual, p. 213); o registro principal não é
+   variante de Perfil do grupo, com a fonte dela (revisada com base no manual, p. 213); o registro principal não é
    trocado.
 5. **Given** uso severo marcado e um grupo sem variante de Perfil (ex.: "Pedal do freio baixo"),
    **When** a consulta termina, **Then** nenhuma nota de uso severo aparece.
@@ -237,7 +237,7 @@ e conferir qual registro e qual selo aparecem.
 
 **Saída**
 
-- **FR-014**: A tela MUST mostrar: sistema com a confiança em porcentagem; urgência como o nível
+- **FR-014**: A tela MUST mostrar, salvo as exceções da FR-014a e da FR-014b: sistema com a confiança em porcentagem; urgência como o nível
   mais provável (nome do nível) com a sua probabilidade; alertas ativos; resposta; selo da camada
   (Específica, Perfil ou Genérica) com a fonte do registro usado.
 - **FR-014a**: Com alerta vermelho ativo, a tela MUST NOT mostrar a faixa de urgência: o alerta é
@@ -281,7 +281,9 @@ e conferir qual registro e qual selo aparecem.
   e a fonte.
 - **SC-003**: Em 100% dos casos fora do domínio com confiança >= 0,6, nenhuma chamada externa
   além da classificação é feita.
-- **SC-004**: O usuário vê o resultado completo em até 10 segundos em conexão móvel comum.
+- **SC-004**: O usuário vê o resultado completo em até 10 segundos numa consulta sem novas
+  tentativas, medida no emulador com a rede do computador. Novas tentativas após 503, 429 por
+  minuto ou timeout podem passar desse tempo e ficam fora da meta.
 - **SC-005**: Para cada combinação de modelo e uso severo, o registro escolhido no grupo "troca de
   óleo" corresponde à tabela de variantes esperada (verificável sem rede).
 - **SC-006**: Um usuário consegue fazer a primeira consulta em menos de 1 minuto, sem instrução.
@@ -293,7 +295,7 @@ e conferir qual registro e qual selo aparecem.
 - Serviços externos: classificação pelo Gemini Decisions (`gemini-decision-1`), no formato de
   `docs/exemplos/decisions_resposta.json` e `docs/exemplos/decisions_referencia.md`; vetor da
   pergunta pelo `gemini-embedding-2` com 768 dimensões, enviado como
-  "task: search result | query: {sintoma}"; resposta textual pelo Gemini Flash. A chave vem só da
+  "task: search result | query: {sintoma}"; resposta textual pelo Gemini Flash-Lite (`gemini-3.5-flash-lite`, ADR 0007). A chave vem só da
   configuração de build (Princípio V).
 - A base técnica é `app/src/main/assets/base_tecnica.json`, empacotada no app, com vetores já
   calculados (768 dimensões) no mesmo espaço do serviço de vetores; a busca é feita no aparelho

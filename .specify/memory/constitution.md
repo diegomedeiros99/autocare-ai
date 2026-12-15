@@ -81,7 +81,9 @@ Justificativa: chave vazada em APK ou repositório é comprometida para sempre.
   erros novos quando houver mudança em UI ou build.
 - Foco de testes: unitários JVM do `domain/`; testes de tela por screenshot não são usados.
 - Alterações na base técnica (`app/src/main/assets/base_tecnica.json`) MUST preservar fonte e
-  camada de cada registro.
+  camada de cada registro. Preservar significa: a fonte e a camada de um registro MUST NOT ser
+  removidas nem ficar vazias. Revisar o texto da fonte é permitido desde que a revisão mantenha a
+  referência original (documento e página) e fique registrada na mensagem do commit.
 
 ## Governance
 
@@ -94,6 +96,11 @@ Justificativa: chave vazada em APK ou repositório é comprometida para sempre.
 - Conformidade: toda revisão de código e todo `/speckit-analyze` MUST checar os princípios;
   complexidade além da stack definida MUST ser justificada no plano.
 - Registro de emendas:
+  - 1.1.1 (2026-12-15), PATCH: esclarece "preservar fonte e camada" da base técnica (nunca
+    remover nem deixar vazias; revisar o texto da fonte é permitido mantendo documento e página
+    de origem e registrando no commit). Motivo: o `/speckit-analyze` da spec 001 apontou como
+    possível violação a revisão da fonte de `lubrificacao-04` (commit `1c1a46b`), que manteve a
+    referência ao manual do Onix, p. 213. Impacto: nenhum artefato da spec 001 muda de regra.
   - 1.1.0 (2026-12-14), MINOR: Princípio I ganha o 3º sinal de criticidade (sistema em
     `freios`, `direcao_suspensao` ou `arrefecimento` com confiança >= 0,6). Motivo: o
     `/speckit-analyze` da spec 001 mostrou que um sintoma de freio com `noul` < 0,5 e sem
@@ -101,4 +108,4 @@ Justificativa: chave vazada em APK ou repositório é comprometida para sempre.
     Princípio I. Impacto: spec, plano, data-model, contratos e tarefas da spec 001 atualizados.
   - 1.0.0 (2026-12-14): ratificação.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-14 | **Last Amended**: 2026-12-14
+**Version**: 1.1.1 | **Ratified**: 2026-12-14 | **Last Amended**: 2026-12-15
