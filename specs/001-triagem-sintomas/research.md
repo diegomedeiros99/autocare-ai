@@ -75,8 +75,9 @@ documentação oficial em ai.google.dev, consultada em 2026-12-14) e via MCP Sti
   sem conhecimento externo, sem reparo caseiro em freios/direção/superaquecimento); o trecho vai
   no `contents` delimitado (sintoma, causas, orientação, fonte do registro) junto com a pergunta.
   Se a resposta não estiver no trecho, o modelo deve devolver exatamente `SEM_INFORMACAO`; o app
-  troca esse marcador pela mensagem fixa "Não há essa informação na base técnica." (string do
-  app), mantendo o selo do registro consultado.
+  troca esse marcador pela mensagem fixa "Não há essa informação na base técnica. Procure uma
+  oficina para avaliar o veículo." (string do app; Princípio II), mantendo o selo do registro
+  consultado. A mesma mensagem vale para `SemInformacao` (FR-017), sem selo.
 - **Rationale**: o marcador torna o caso "sem informação" detectável e testável no app, em vez de
   depender da redação do modelo.
 

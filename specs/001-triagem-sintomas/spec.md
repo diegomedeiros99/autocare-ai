@@ -41,8 +41,8 @@ preenchidos, com selo de camada e fonte.
    Crítica 0,57}, **When** o resultado é exibido, **Then** a urgência mostrada é "Crítica — 57%"
    (nível mais provável), e não o valor esperado.
 3. **Given** o trecho recuperado não contém a resposta ao que foi perguntado, **When** a resposta
-   é gerada, **Then** o app informa que não há essa informação na base, ainda mostrando o selo do
-   registro consultado.
+   é gerada, **Then** o app informa que não há essa informação na base e sugere procurar uma
+   oficina, ainda mostrando o selo do registro consultado.
 
 ---
 
@@ -53,8 +53,9 @@ Quando o sintoma envolve risco à segurança, o app mostra um alerta vermelho ma
 
 **Why this priority**: é o Princípio I da constituição (segurança primeiro); inegociável.
 
-**Independent Test**: com respostas fixas, provocar cada um dos dois sinais separadamente e
-conferir que o alerta aparece e que a resposta não sugere reparo caseiro.
+**Independent Test**: com respostas fixas, provocar cada um dos três sinais separadamente
+(`noul`, registro crítico, sistema crítico) e conferir que o alerta aparece e que nenhuma resposta
+é gerada.
 
 **Acceptance Scenarios**:
 
@@ -65,10 +66,17 @@ conferir que o alerta aparece e que a resposta não sugere reparo caseiro.
    vermelho (a decisão usa `noul`, nunca `confidence`).
 3. **Given** `noul` 0,20 e o registro recuperado tem `critico = true` (ex.: "Pedal do freio
    baixo"), **When** a consulta termina, **Then** aparece o alerta vermelho.
-4. **Given** alerta vermelho ativo, **When** a resposta é exibida, **Then** ela não contém
-   instrução de reparo caseiro; contém apenas o encaminhamento à oficina e o que o trecho diz.
+4. **Given** alerta vermelho ativo, **When** a resposta é exibida, **Then** nenhuma resposta é
+   gerada: aparecem o encaminhamento à oficina e a orientação curada e as causas do registro
+   escolhido, com selo e fonte; nada de instrução de reparo caseiro.
 5. **Given** `noul` exatamente 0,50, **When** a consulta termina, **Then** aparece o alerta
    vermelho (limite inclusivo).
+6. **Given** sistema `freios` com confiança 0,90, `noul` 0,40 e nenhum registro acima do limiar
+   de similaridade, **When** a consulta termina, **Then** aparece o alerta vermelho (sinal do
+   sistema) junto com a mensagem de que não há informação na base.
+7. **Given** sistema `arrefecimento` com confiança exatamente 0,60 e `noul` 0,10, **When** a
+   consulta termina, **Then** aparece o alerta vermelho (limite inclusivo); com confiança 0,59 e
+   registro não crítico, não aparece.
 
 ---
 
@@ -91,6 +99,9 @@ e conferir a mensagem e que nenhum outro serviço externo foi chamado.
    o fluxo não é encerrado: aparece o aviso amarelo e a busca e a resposta seguem normalmente.
 3. **Given** sistema `fora_de_escopo` com confiança exatamente 0,60, **When** a consulta
    termina, **Then** o fluxo é encerrado (limite inclusivo).
+4. **Given** sistema `fora_de_escopo` com confiança 0,85 e `noul` 0,90, **When** a consulta
+   termina, **Then** o fora de escopo prevalece: só a mensagem de fora do domínio, sem alerta
+   vermelho e sem outras chamadas.
 
 ---
 
@@ -141,9 +152,9 @@ e conferir qual registro e qual selo aparecem.
    "Específica") e, junto, aparece uma nota curta com as condições de uso severo tiradas da
    variante de Perfil do grupo, com a fonte dela (manual, p. 213); o registro principal não é
    trocado.
-6. **Given** uso severo marcado e um grupo sem variante de Perfil (ex.: "Pedal do freio baixo"),
+5. **Given** uso severo marcado e um grupo sem variante de Perfil (ex.: "Pedal do freio baixo"),
    **When** a consulta termina, **Then** nenhuma nota de uso severo aparece.
-5. **Given** a tela aberta, **When** o usuário toca no ícone de ajuda de uso severo, **Then**
+6. **Given** a tela aberta, **When** o usuário toca no ícone de ajuda de uso severo, **Then**
    aparece a lista das cinco condições.
 
 ---
@@ -156,13 +167,16 @@ e conferir qual registro e qual selo aparecem.
 - Se a classificação falhar, nenhuma etapa seguinte é executada.
 - Se a classificação deu certo mas a busca ou a geração falhar, os alertas já calculados
   (inclusive o vermelho) continuam visíveis junto com a mensagem de erro.
-- Grupo sem nenhuma variante compatível com o modelo e o uso severo: usar o melhor registro
-  encontrado se ele for compatível; a base sempre tem um registro Genérico por grupo
-  (ver Assumptions).
+- Grupo sem nenhuma variante compatível com o modelo e o uso severo: não ocorre, porque todo grupo
+  tem um registro Genérico, compatível com qualquer escolha (ver Assumptions). Isso é validado ao
+  carregar a base; grupo sem Genérica é erro de carga.
 - Similaridade máxima abaixo do mínimo (sintoma sem correspondência real na base, ex.: "o
-  ar-condicionado não gela"): o app responde "não há informação na base" sem gerar resposta e
-  sem selo de registro (Princípio III); os alertas da classificação continuam valendo. O valor do
-  mínimo é definido no plano por calibração (ver FR-017).
+  ar-condicionado não gela"): o app responde que não há informação na base e sugere procurar
+  uma oficina, sem gerar resposta e sem selo de registro (Princípios II e III); os alertas da
+  classificação continuam valendo. O valor do mínimo é definido no plano por calibração
+  (ver FR-017).
+- `fora_de_escopo` com confiança >= 0,6 e sinal de alerta (ex.: `noul` >= 0,5): o fora de escopo
+  prevalece; a consulta encerra só com a mensagem de fora do domínio (FR-005, FR-015).
 - Usuário toca em Consultar várias vezes: só uma consulta em andamento por vez; o botão fica
   desabilitado enquanto ela corre.
 - Nova consulta substitui completamente o resultado anterior (alertas inclusive).
@@ -189,7 +203,7 @@ e conferir qual registro e qual selo aparecem.
   (probabilidade de "sim").
 - **FR-005**: Se o sistema classificado for `fora_de_escopo` com confiança >= 0,6, o app MUST
   mostrar a mensagem de fora do domínio e encerrar a consulta sem nenhuma outra chamada a serviço
-  externo.
+  externo. Essa regra prevalece sobre os sinais de alerta (FR-006, FR-010a).
 - **FR-006**: Se a probabilidade de "sim" de bloqueio de oficina (`noul`) for >= 0,5, o app MUST
   ativar o alerta vermelho. A decisão MUST usar `noul` e MUST NOT usar o campo `confidence`.
 - **FR-007**: Se a confiança do sistema for < 0,6 (inclusive `fora_de_escopo` com confiança
@@ -207,11 +221,16 @@ e conferir qual registro e qual selo aparecem.
   condições de uso severo dessa variante e a fonte dela, sem trocar o registro principal nem o
   selo. A base MUST NOT ganhar registro novo para isso.
 - **FR-010**: Se o registro escolhido tiver `critico = true`, o app MUST ativar o alerta vermelho.
-  Basta um dos dois sinais (FR-006 ou FR-010) para o alerta.
-- **FR-011**: A resposta MUST ser gerada apenas a partir do trecho do registro escolhido. Se a
-  resposta à pergunta não estiver no trecho, o app MUST dizer que não há essa informação na base.
-- **FR-012**: Com alerta vermelho ativo, a resposta exibida MUST NOT conter sugestão de reparo
-  caseiro e MUST encaminhar à oficina, independentemente do que o texto gerado disser.
+- **FR-010a**: Se o sistema classificado for `freios`, `direcao_suspensao` ou `arrefecimento`
+  com confiança >= 0,6, o app MUST ativar o alerta vermelho (constituição v1.1.0, Princípio I).
+  Basta um dos três sinais (FR-006, FR-010 ou FR-010a) para o alerta.
+- **FR-011**: Sem alerta vermelho, a resposta MUST ser gerada apenas a partir do trecho do
+  registro escolhido. Se a resposta à pergunta não estiver no trecho, o app MUST dizer que não há
+  essa informação na base e sugerir procurar uma oficina.
+- **FR-012**: Com alerta vermelho ativo, a resposta MUST NOT ser gerada: o app MUST exibir o
+  encaminhamento à oficina e a orientação curada e as causas do registro escolhido, com selo e
+  fonte. Sem registro escolhido (FR-017), exibe o encaminhamento e a mensagem de que não há
+  informação na base. Nada de sugestão de reparo caseiro.
 - **FR-013**: As decisões de fora de escopo, alerta vermelho, aviso amarelo e escolha de variante
   MUST ser regras do próprio app, determinísticas e cobertas por teste; o gerador de texto MUST
   NOT decidir criticidade.
@@ -229,8 +248,8 @@ e conferir qual registro e qual selo aparecem.
 **Relevância mínima**
 
 - **FR-017**: Se a similaridade do registro mais semelhante for menor que um mínimo definido, o
-  app MUST responder que não há informação na base, MUST NOT chamar a geração de resposta e
-  MUST NOT exibir selo de registro. O mínimo MUST ser calibrado antes da implementação por um
+  app MUST responder que não há informação na base e sugerir procurar uma oficina, MUST NOT
+  chamar a geração de resposta e MUST NOT exibir selo de registro. O mínimo MUST ser calibrado antes da implementação por um
   script em `scripts/` que roda sintomas de teste dentro e fora da base e imprime a similaridade
   do melhor registro de cada um; o plano registra o valor escolhido e a justificativa.
 
@@ -249,8 +268,9 @@ e conferir qual registro e qual selo aparecem.
 
 ### Measurable Outcomes
 
-- **SC-001**: Em 100% dos casos de teste com sinal crítico (`noul` >= 0,5 ou registro crítico), o
-  alerta vermelho aparece e a resposta não contém reparo caseiro.
+- **SC-001**: Em 100% dos casos de teste com sinal crítico (`noul` >= 0,5, registro crítico ou
+  sistema crítico com confiança >= 0,6), fora do encerramento por fora de escopo, o alerta
+  vermelho aparece e nenhuma resposta é gerada.
 - **SC-002**: 100% das respostas exibidas (exceto fora do domínio e erro) trazem o selo de camada
   e a fonte.
 - **SC-003**: Em 100% dos casos fora do domínio com confiança >= 0,6, nenhuma chamada externa

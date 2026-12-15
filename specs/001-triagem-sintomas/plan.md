@@ -59,8 +59,8 @@ APIs confirmadas via Context7 em 2026-12-14 (detalhes em [research.md](research.
 
 | Princípio | Como o plano cumpre | Status |
 |-----------|---------------------|--------|
-| I. Segurança Primeiro | `ActionMap.alertaVermelho` = `noul >= 0,5` OU `registro.critico`, determinístico em `domain/`; o Flash nunca decide criticidade; com alerta, o Flash não é chamado e a resposta é a orientação curada (R5) | ✅ |
-| II. Fonte e Camada | `Respondido` sempre carrega camada + fonte; selo obrigatório na tela; sem registro → `SemInformacao` (sem diagnóstico) | ✅ |
+| I. Segurança Primeiro (v1.1.0) | `ActionMap.alertaVermelho` = `noul >= 0,5` OU `registro.critico` OU sistema em {freios, direcao_suspensao, arrefecimento} com confiança >= 0,6, determinístico em `domain/`; o Flash nunca decide criticidade; com alerta, o Flash não é chamado e a resposta é a orientação curada (R5) | ✅ |
+| II. Fonte e Camada | `Respondido` sempre carrega camada + fonte; selo obrigatório na tela; sem registro → `SemInformacao` (sem diagnóstico), com mensagem que sugere procurar uma oficina | ✅ |
 | III. Geração ancorada | prompt só com o trecho; marcador `SEM_INFORMACAO`; abaixo do limiar não há geração (FR-017) | ✅ |
 | IV. Regra testada com fakes | interfaces em `domain/`; `ActionMapTest`, `RetrieverTest`, `TriagemTest`, parser e loader; fakes à mão | ✅ |
 | V. Segredos fora do código | chave só por `BuildConfig.GEMINI_API_KEY`; script de calibração usa variável de ambiente; nada de chave em log | ✅ |
@@ -100,7 +100,7 @@ app/src/main/java/br/com/autocare/
 ├── domain/
 │   ├── Modelos.kt                 # Consulta, Modelo, Camada, RegistroBase, Classificacao, ResultadoTriagem, Resposta…
 │   ├── Clientes.kt                # interfaces DecisionsClient, EmbeddingClient, GeminiClient
-│   ├── ActionMap.kt               # FR-005 a FR-013 (limiares)
+│   ├── ActionMap.kt               # FR-005, 006, 007, 010, 010a (limiares)
 │   ├── Retriever.kt               # cosseno, limiar, variante por grupo, nota de uso severo
 │   └── Triagem.kt                 # orquestração do fluxo
 ├── data/

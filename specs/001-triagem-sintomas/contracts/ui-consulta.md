@@ -14,7 +14,7 @@ Uma tela, de cima para baixo (layout das telas claras do Stitch; spec prevalece)
 | 7 | Card de resultado | `Respondido`, `SemInformacao` | 7a–7e abaixo |
 | 7a | Chips | — | nome legível do sistema + confiança em % (Decisions) |
 | 7b | Urgência | — | "Urgência: {legend}" + "{prob}%" (Decisions); fundo vermelho claro se alerta |
-| 7c | Resposta | — | `Gerada`: texto do Flash; `NaoConstaNaBase`/`SemInformacao`: mensagem fixa; `Seguranca`: orientação + causas do registro |
+| 7c | Resposta | — | `Gerada`: texto do Flash; `NaoConstaNaBase`/`SemInformacao`: mensagem fixa "não há informação na base" + sugestão de procurar uma oficina; `Seguranca`: orientação + causas do registro |
 | 7d | Nota de uso severo | `notaUsoSevero != null` | texto + fonte do registro de Perfil |
 | 7e | Selo | `Respondido` | camada ("Específica"/"Perfil"/"Genérica") + fonte do registro |
 | 8 | Erro | `Erro` | mensagem amigável + "Tentar de novo"; blocos 2 e 5 mantidos se já calculados |

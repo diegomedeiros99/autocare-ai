@@ -30,18 +30,18 @@ Nomes do domínio em português (constituição). Pacote `br.com.autocare.domain
 | `id`         | String          | ex.: `freios-01`                                        |
 | `grupo`      | String          | assunto; variantes do mesmo assunto compartilham o grupo|
 | `camada`     | Camada          | `especifica` / `perfil` / `generica`                    |
-| `sistema`    | String          | mesmas chaves das opções de `sistema` do Decisions      |
+| `sistema`    | String          | uma das 6 chaves de sistema do Decisions, sem `fora_de_escopo` |
 | `aplicaA`    | AplicaA         | `modelo: String?`, `usoSevero: Boolean?`; `null` = qualquer |
 | `sintoma`    | String          |                                                          |
 | `causas`     | List<String>    |                                                          |
 | `orientacao` | String          | texto curado; usado sem geração no alerta vermelho (R5) |
 | `urgencia`   | String          | informativo; a tela usa a urgência do Decisions         |
-| `critico`    | Boolean         | sinal de alerta vermelho (FR-010)                       |
+| `critico`    | Boolean         | um dos sinais de alerta vermelho (FR-010)               |
 | `fonte`      | String          | exibida no selo                                         |
 | `embedding`  | FloatArray(768) | vetor do documento                                      |
 
 Validação ao carregar: 768 dimensões em todos; todo `grupo` tem ao menos um `generica`
-(premissa da spec). Falha de validação = erro de inicialização visível nos testes.
+(premissa da spec); `sistema` dentro das 6 chaves. Falha de validação = erro de inicialização visível nos testes.
 
 ### Camada (enum)
 
@@ -69,7 +69,7 @@ Tabela esperada para o grupo `troca_oleo` (SC-005):
 
 | Campo               | Tipo                 | Origem no JSON                                  |
 |---------------------|----------------------|-------------------------------------------------|
-| `sistema`           | String               | `answers.sistema.choice`                        |
+| `sistema`           | String               | `answers.sistema.choice`; uma das 7 chaves: freios, arrefecimento, lubrificacao, motor_ignicao, direcao_suspensao, eletrica_bateria, fora_de_escopo (outra = erro) |
 | `confiancaSistema`  | Double               | `answers.sistema.confidence`                    |
 | `probSistemas`      | Map<String, Double>  | `answers.sistema.probabilities`                 |
 | `urgencia`          | NivelUrgencia        | argmax de `answers.urgencia.probabilities` + `legend` |
@@ -90,7 +90,8 @@ Tabela esperada para o grupo `troca_oleo` (SC-005):
 | `escolhido`    | RegistroBase   | variante mais específica compatível do grupo       |
 | `notaUsoSevero`| NotaUsoSevero? | FR-009a                                            |
 
-Se `similaridade < LIMIAR_SIMILARIDADE`: resultado `SemCorrespondencia` (sem registro).
+Se `similaridade < LIMIAR_SIMILARIDADE`: o Retriever devolve `null` (sem correspondência, sem
+registro) e a triagem termina em `SemInformacao`.
 
 ### NotaUsoSevero
 
@@ -107,20 +108,25 @@ Se `similaridade < LIMIAR_SIMILARIDADE`: resultado `SemCorrespondencia` (sem reg
 
 ### Resposta (sealed)
 
-`Gerada(texto)` · `NaoConstaNaBase` (marcador `SEM_INFORMACAO`, R6) ·
-`Seguranca(orientacao, causas)` (alerta vermelho, sem geração, R5).
+`Gerada(texto)` · `NaoConstaNaBase` (marcador `SEM_INFORMACAO`, R6; a tela mostra a mensagem
+fixa com sugestão de oficina) · `Seguranca(orientacao, causas)` (alerta vermelho, sem geração,
+R5).
+
+`SemInformacao` também é exibido com a mensagem fixa que sugere procurar uma oficina
+(Princípio II).
 
 ## Regras (ActionMap)
 
 | Regra | Entrada | Saída |
 |-------|---------|-------|
-| `encerraForaDeEscopo` | sistema, confiança | `sistema == "fora_de_escopo" && confiança >= 0.6` |
-| `alertaPorClassificacao` | noul | `noul >= 0.5` |
+| `encerraForaDeEscopo` | sistema, confiança | `sistema == "fora_de_escopo" && confiança >= 0.6`; prevalece sobre os alertas |
+| `alertaPorClassificacao` | noul, sistema, confiança | `noul >= 0.5 || (sistema in SISTEMAS_CRITICOS && confiança >= 0.6)` |
 | `avisoAmarelo` | confiança do sistema | `confiança < 0.6` |
-| `alertaVermelho` | noul, registro? | `noul >= 0.5 || registro?.critico == true` |
+| `alertaVermelho` | classificação, registro? | `alertaPorClassificacao || registro?.critico == true` |
 
 Constantes: `LIMIAR_FORA_DE_ESCOPO = 0.6`, `LIMIAR_CONFIANCA = 0.6`, `LIMIAR_BLOQUEIO = 0.5`,
-`LIMIAR_SIMILARIDADE` (calibrado, R4).
+`LIMIAR_SISTEMA_CRITICO = 0.6`, `SISTEMAS_CRITICOS = {freios, direcao_suspensao,
+arrefecimento}` (constituição v1.1.0, Princípio I), `LIMIAR_SIMILARIDADE` (calibrado, R4).
 
 ## Estado da tela (ConsultaUiState, pacote `ui`)
 

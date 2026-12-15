@@ -60,21 +60,22 @@ Regras gerais para todas as tarefas:
   - imprimir `dentro|fora`, o sintoma, o id do melhor registro e a similaridade;
   - imprimir no fim o menor valor "dentro", o maior "fora" e um limiar sugerido (ponto médio).
   Não alterar a base. Ver research.md R4.
-- [ ] T005 Executar `python scripts/calibrar_similaridade.py` (precisa de rede e `GEMINI_API_KEY` no ambiente; se não houver, pedir ao usuário que rode com `! python scripts/calibrar_similaridade.py`). Registrar a saída resumida, o limiar escolhido e a justificativa em `specs/001-triagem-sintomas/research.md` (R4, "Resultado"). Se as faixas "dentro" e "fora" se sobrepuserem, parar e decidir com o usuário.
+- [ ] T005 Executar `python scripts/calibrar_similaridade.py` (precisa de rede e `GEMINI_API_KEY` no ambiente; se não houver, pedir ao usuário que rode com `! python scripts/calibrar_similaridade.py`). Registrar a saída resumida, o limiar escolhido e a justificativa em `specs/001-triagem-sintomas/research.md` (R4, "Resultado"), e criar `main/domain/LimiarSimilaridade.kt` só com `const val LIMIAR_SIMILARIDADE` = valor escolhido, com comentário apontando para research.md R4. Se as faixas "dentro" e "fora" se sobrepuserem, parar e decidir com o usuário.
 - [ ] T006 [P] Criar os modelos do domínio em `main/domain/Modelos.kt`, conforme data-model.md:
   - enums `Modelo` (data-model.md `Modelo`, com `valorBase`: `ONIX` → "Onix 1.0 2020-2024", `OUTRO` → nenhum) e `Camada` (data-model.md `Camada`, com rótulo e ordem de preferência);
-  - classes `Consulta` (data-model.md `Consulta.modelo`, `Consulta.usoSevero`, `Consulta.sintoma`), `AplicaA`, `RegistroBase` (data-model.md `RegistroBase.camada`, `RegistroBase.aplicaA`, `RegistroBase.embedding` com 768 posições, `RegistroBase.critico`, `RegistroBase.fonte`), `Classificacao` (data-model.md `Classificacao.confiancaSistema`, `Classificacao.urgencia`, `Classificacao.bloqueioOficina`), `NivelUrgencia`, `Recuperacao` (data-model.md `Recuperacao.escolhido`, `Recuperacao.notaUsoSevero`) e `NotaUsoSevero`;
+  - classes `Consulta` (data-model.md `Consulta.modelo`, `Consulta.usoSevero`, `Consulta.sintoma`), `AplicaA`, `RegistroBase` (data-model.md `RegistroBase.camada`, `RegistroBase.aplicaA`, `RegistroBase.sistema`, `RegistroBase.embedding` com 768 posições, `RegistroBase.critico`, `RegistroBase.fonte`), `Classificacao` (data-model.md `Classificacao.sistema`, `Classificacao.confiancaSistema`, `Classificacao.urgencia`, `Classificacao.bloqueioOficina`), `NivelUrgencia`, `Recuperacao` (data-model.md `Recuperacao.melhor`, `Recuperacao.similaridade`, `Recuperacao.escolhido`, `Recuperacao.notaUsoSevero`) e `NotaUsoSevero`;
   - sealed `Resposta` (`Gerada`, `NaoConstaNaBase`, `Seguranca`) e `ResultadoTriagem` (data-model.md `ResultadoTriagem`: `ForaDeEscopo`, `Respondido`, `SemInformacao`, `Erro` com `Etapa`);
-  - constantes `LIMIAR_FORA_DE_ESCOPO = 0.6`, `LIMIAR_CONFIANCA = 0.6`, `LIMIAR_BLOQUEIO = 0.5` e `LIMIAR_SIMILARIDADE` (valor de T005).
+  - constantes `LIMIAR_FORA_DE_ESCOPO = 0.6`, `LIMIAR_CONFIANCA = 0.6`, `LIMIAR_BLOQUEIO = 0.5`, `LIMIAR_SISTEMA_CRITICO = 0.6`, `SISTEMAS_CRITICOS = setOf("freios", "direcao_suspensao", "arrefecimento")` e o conjunto das 7 chaves de sistema (data-model.md "Regras (ActionMap)", `Classificacao.sistema`). `LIMIAR_SIMILARIDADE` **não** fica aqui: vem de T005.
 - [ ] T007 [P] Criar as interfaces `DecisionsClient`, `EmbeddingClient` e `GeminiClient` em `main/domain/Clientes.kt`, exatamente como em contracts/interfaces-dominio.md (funções `suspend`; falha = exceção).
-- [ ] T008 [P] Criar fakes manuais em `test/fakes/Fakes.kt`: `FakeDecisions`, `FakeEmbedding` e `FakeGemini`, com resposta configurável, opção de lançar exceção e contador de chamadas. Criar também um construtor de `RegistroBase` para testes, com vetores pequenos controlados.
+- [ ] T008 Criar (depois de T006 e T007) fakes manuais em `test/fakes/Fakes.kt`: `FakeDecisions`, `FakeEmbedding` e `FakeGemini`, com resposta configurável, opção de lançar exceção e contador de chamadas. Criar também um construtor de `RegistroBase` para testes, com vetores pequenos controlados.
 - [ ] T009 [P] Criar `main/data/GeminiHttp.kt` com o `OkHttpClient` compartilhado (timeout de chamada de 20 s), a base URL `https://generativelanguage.googleapis.com/v1beta`, um interceptor que adiciona `x-goog-api-key` a partir de uma chave recebida no construtor (nunca registrada em log) e `Content-Type: application/json`, e uma instância de `Json { ignoreUnknownKeys = true }`. Incluir também uma função `suspend` de POST JSON que roda em `Dispatchers.IO` e lança exceção em HTTP != 2xx. Ver contracts/apis-externas.md.
-- [ ] T010 [P] Escrever `test/data/BaseTecnicaLoaderTest.kt`, carregando o arquivo real `app/src/main/assets/base_tecnica.json` por caminho relativo ao módulo. Conferir:
+- [ ] T010 Escrever (depois de T006) `test/data/BaseTecnicaLoaderTest.kt`, carregando o arquivo real `app/src/main/assets/base_tecnica.json` por caminho relativo ao módulo. Conferir:
   - 17 registros;
   - todo `RegistroBase.embedding` com 768 posições (data-model.md `RegistroBase.embedding`);
   - todo grupo com ao menos um registro de camada `generica` (data-model.md `RegistroBase.camada`);
-  - `aplica_a` com `null` mapeado para "qualquer" (data-model.md `RegistroBase.aplicaA`).
-- [ ] T011 Implementar `main/data/BaseTecnicaLoader.kt`: lê um `InputStream` em UTF-8 e devolve `List<RegistroBase>`, usando DTOs `@Serializable` com nomes snake_case (`aplica_a`, `uso_severo`). Aplicar as validações de data-model.md (`RegistroBase.embedding` com 768 posições; grupo sem genérica = exceção). Fazer T010 passar.
+  - `aplica_a` com `null` mapeado para "qualquer" (data-model.md `RegistroBase.aplicaA`);
+  - todo `sistema` dentro das 6 chaves, sem `fora_de_escopo` (data-model.md `RegistroBase.sistema`).
+- [ ] T011 Implementar `main/data/BaseTecnicaLoader.kt`: lê um `InputStream` em UTF-8 e devolve `List<RegistroBase>`, usando DTOs `@Serializable` com nomes snake_case (`aplica_a`, `uso_severo`). Aplicar as validações de data-model.md (`RegistroBase.embedding` com 768 posições; `RegistroBase.sistema` dentro das 6 chaves; grupo sem genérica = exceção). Fazer T010 passar.
 
 **Checkpoint**: limiar calibrado, modelos, interfaces e base carregável. As histórias podem começar.
 
@@ -82,7 +83,7 @@ Regras gerais para todas as tarefas:
 
 ## Phase 3: User Story 1 - Consultar um sintoma e receber orientação com fonte (Priority: P1) 🎯 MVP
 
-**Goal**: modelo + sintoma → sistema com confiança, urgência com probabilidade, resposta ancorada no trecho e selo de camada com fonte. Abaixo do limiar: "não há informação na base".
+**Goal**: modelo + sintoma → sistema com confiança, urgência com probabilidade, resposta ancorada no trecho e selo de camada com fonte. Abaixo do limiar: "não há informação na base" com sugestão de oficina.
 
 **Independent Test**: com fakes, um sintoma não crítico e de alta confiança gera `Respondido` com todos os campos, camada e fonte (SC-002). Na tela, o caso 1 do quickstart.
 
@@ -109,14 +110,14 @@ Regras gerais para todas as tarefas:
 
 - [ ] T015 [US1] Implementar `cosseno` e `Retriever` em `main/domain/Retriever.kt`:
   - recebe a base e o limiar (`LIMIAR_SIMILARIDADE` de T005);
-  - acha o melhor registro na base inteira;
-  - devolve `null` abaixo do limiar;
+  - acha o melhor registro na base inteira (data-model.md `Recuperacao.melhor`);
+  - devolve `null` quando `Recuperacao.similaridade` < limiar (data-model.md `Recuperacao.similaridade`);
   - troca pelo registro mais específico do mesmo grupo compatível com `Consulta.modelo` e `Consulta.usoSevero`, conforme data-model.md "Compatibilidade" e `Camada`;
   - devolve `Recuperacao` com `notaUsoSevero = null` (a nota entra em US5).
   Fazer T013 passar.
 - [ ] T016 [US1] Implementar `main/data/DecisionsClientHttp.kt` (implementa `DecisionsClient`):
   - corpo com `gemini-decision-1` e as perguntas `sistema`, `urgencia` e `bloqueio_oficina`, com as mesmas instruções e critérios de `docs/exemplos/decisions_referencia.md`;
-  - DTOs da resposta e uma função pura `parseClassificacao(json: String): Classificacao` (urgência por argmax + `legend`; bloqueio por `noul`).
+  - DTOs da resposta e uma função pura `parseClassificacao(json: String): Classificacao` (urgência por argmax + `legend`; bloqueio por `noul`; `choice` fora das 7 chaves = exceção, conforme data-model.md `Classificacao.sistema`).
   Fazer T012 passar.
 - [ ] T017 [P] [US1] Implementar `main/data/EmbeddingClientHttp.kt` (implementa `EmbeddingClient`): POST em `/models/gemini-embedding-2:embedContent`, texto `task: search result | query: {sintoma}`, `output_dimensionality: 768`. Ler `embedding.values`; tamanho diferente de 768 é erro. Ver contracts/apis-externas.md §2.
 - [ ] T018 [P] [US1] Implementar `main/data/GeminiClientHttp.kt` (implementa `GeminiClient`): POST em `/models/gemini-3.8-flash:generateContent`.
@@ -131,12 +132,12 @@ Regras gerais para todas as tarefas:
   Deixar pontos claros para os sinais de US2 a US5. Fazer T014 passar.
 - [ ] T020 [P] [US1] Ajustar o tema em `main/ui/theme/Color.kt` e `main/ui/theme/Theme.kt`: paleta neutra clara de research.md R8, com dynamic color desligado. Definir cores nomeadas para o alerta (vermelho `#BA1A1A` / `#FFDAD6` / `#93000A`) e para o aviso (amarelo `#945400` / `#FFF0C2` / `#4D2800`), usadas só nesses blocos.
 - [ ] T021 [P] [US1] Importar os ícones Material Symbols como Vector Drawables em `app/src/main/res/drawable/`: `ic_directions_car.xml`, `ic_info.xml`, `ic_search.xml`, `ic_menu_book.xml`, `ic_warning.xml`, `ic_emergency.xml`. Não usar `material-icons-extended`.
-- [ ] T022 [P] [US1] Adicionar a `app/src/main/res/values/strings.xml` os textos fixos de US1: título, rótulos "Onix 1.0 2020-2024", "Outro", "Uso severo", campo "Sintoma", "Consultar", "Urgência", nomes legíveis dos sistemas (contracts/ui-consulta.md), "Não há essa informação na base técnica.", mensagem de erro e "Tentar de novo".
+- [ ] T022 [P] [US1] Adicionar a `app/src/main/res/values/strings.xml` os textos fixos de US1: título, rótulos "Onix 1.0 2020-2024", "Outro", "Uso severo", campo "Sintoma", "Consultar", "Urgência", nomes legíveis dos sistemas (contracts/ui-consulta.md), a mensagem "Não há essa informação na base técnica. Procure uma oficina para avaliar o veículo." (research.md R6; usada em `NaoConstaNaBase` e `SemInformacao`), mensagem de erro e "Tentar de novo".
 - [ ] T023 [US1] Implementar `main/ui/ConsultaViewModel.kt`:
-  - `StateFlow<ConsultaUiState>` conforme data-model.md "Estado da tela" (`ConsultaUiState.podeConsultar` = `!carregando && sintoma.isNotBlank()`; `ConsultaUiState.resultado` substituído a cada consulta);
+  - `StateFlow<ConsultaUiState>` conforme data-model.md "Estado da tela" (`ConsultaUiState.carregando` verdadeiro do início ao fim de `triagem.consultar`; `ConsultaUiState.podeConsultar` = `!carregando && sintoma.isNotBlank()`; `ConsultaUiState.resultado` substituído a cada consulta);
   - eventos: escolher modelo, alternar uso severo, editar sintoma, consultar (lança `triagem.consultar` em `viewModelScope`; ignora o toque se já estiver carregando) e tentar de novo.
 - [ ] T024 [US1] Implementar `main/ui/ConsultaScreen.kt` conforme contracts/ui-consulta.md:
-  - blocos 1, 3, 4, 7 (7a chips, 7b urgência, 7c resposta `Gerada` / `NaoConstaNaBase` / `SemInformacao`, 7e selo com camada e fonte) e 8 (erro com "Tentar de novo");
+  - blocos 1, 3, 4 (indicador enquanto data-model.md `ConsultaUiState.carregando`), 7 (7a chips, 7b urgência, 7c resposta `Gerada` / `NaoConstaNaBase` / `SemInformacao`, 7e selo com camada e fonte) e 8 (erro com "Tentar de novo");
   - layout das telas claras do Stitch: cards com borda, chips, botão de largura total.
   Sem diálogo de ajuda ainda (US5).
 - [ ] T025 [US1] Atualizar `main/MainActivity.kt` para montar as dependências à mão:
@@ -146,38 +147,43 @@ Regras gerais para todas as tarefas:
   Apagar `ExampleUnitTest`/`ExampleInstrumentedTest` só se estiverem sem uso.
 - [ ] T026 [US1] Rodar `./gradlew testDebugUnitTest` e `./gradlew :app:assembleDebug`; corrigir falhas.
 
-**Checkpoint**: MVP funcional. Consulta com resposta, selo e fonte; sem correspondência na base, "não há informação".
+**Checkpoint**: MVP funcional. Consulta com resposta, selo e fonte; sem correspondência na base, "não há informação" com sugestão de oficina.
 
 ---
 
 ## Phase 4: User Story 2 - Alerta vermelho para sintoma crítico (Priority: P1)
 
-**Goal**: `noul >= 0,5` ou registro crítico → alerta vermelho. Nesse caso não há chamada ao Gemini Flash; a resposta é a orientação curada com as causas (research.md R5).
+**Goal**: `noul >= 0,5`, registro crítico ou sistema crítico (freios, direcao_suspensao, arrefecimento) com confiança >= 0,6 → alerta vermelho (constituição v1.1.0). Nesse caso não há chamada ao Gemini Flash; a resposta é a orientação curada com as causas (research.md R5).
 
-**Independent Test**: com fakes, cada um dos dois sinais sozinho ativa o alerta; o caso 0,12/0,88 não ativa; com alerta, `FakeGemini` tem 0 chamadas (SC-001).
+**Independent Test**: com fakes, cada um dos três sinais sozinho ativa o alerta; o caso 0,12/0,88 não ativa; com alerta, `FakeGemini` tem 0 chamadas (SC-001).
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T027 [P] [US2] Escrever `test/domain/ActionMapTest.kt` (parte de alerta), usando data-model.md `Classificacao.bloqueioOficina` e `RegistroBase.critico`:
+- [ ] T027 [P] [US2] Escrever `test/domain/ActionMapTest.kt` (parte de alerta), usando data-model.md `Classificacao.bloqueioOficina`, `Classificacao.sistema`, `Classificacao.confiancaSistema` e `RegistroBase.critico`. Nos casos de `noul`, usar sistema não crítico (ex.: `motor_ignicao`):
   - `noul` 0,98 → alerta;
   - `noul` 0,50 → alerta (limite inclusivo);
   - `noul` 0,12 com `confidence` 0,88 → sem alerta;
   - `noul` 0,20 + registro `critico = true` → alerta;
-  - registro nulo + `noul` 0,20 → sem alerta.
+  - registro nulo + `noul` 0,20 → sem alerta;
+  - `freios` 0,90 + `noul` 0,20 + registro nulo → alerta (sinal do sistema);
+  - `arrefecimento` 0,60 → alerta; `direcao_suspensao` 0,59 + registro não crítico → sem alerta;
+  - `eletrica_bateria` 0,95 + `noul` 0,10 + registro não crítico → sem alerta.
 - [ ] T028 [P] [US2] Acrescentar a `test/domain/TriagemTest.kt` os casos de alerta:
   - alerta por `noul` → `Respondido(alertaVermelho = true)` com `Resposta.Seguranca` contendo a `orientacao` e as `causas` do escolhido, e `FakeGemini` com 0 chamadas;
   - alerta só pelo registro crítico → mesmo resultado;
+  - alerta só pelo sistema (`freios` 0,90, `noul` 0,40) e Retriever sem correspondência → `SemInformacao(alertaVermelho = true)` e `FakeGemini` com 0 chamadas;
   - erro na busca depois de alerta por `noul` → `Erro(BUSCA)` com `alertaVermelho = true` preservado.
 
 ### Implementation for User Story 2
 
-- [ ] T029 [US2] Implementar `ActionMap.alertaVermelho` em `main/domain/ActionMap.kt` (`noul >= LIMIAR_BLOQUEIO || registro?.critico == true`; nunca usar `confidence`). Fazer T027 passar.
+- [ ] T029 [US2] Implementar `ActionMap.alertaPorClassificacao` e `ActionMap.alertaVermelho` em `main/domain/ActionMap.kt`, conforme data-model.md "Regras (ActionMap)": `noul >= LIMIAR_BLOQUEIO || (Classificacao.sistema in SISTEMAS_CRITICOS && Classificacao.confiancaSistema >= LIMIAR_SISTEMA_CRITICO)`, OU `registro?.critico == true`. Nunca usar o `confidence` de `bloqueio_oficina`. Fazer T027 passar.
 - [ ] T030 [US2] Integrar o alerta em `main/domain/Triagem.kt`: sinal da classificação calculado logo após o Decisions; sinal final após a recuperação; com alerta → `Resposta.Seguranca` sem chamar `gemini`; preservar o sinal em `Erro` e `SemInformacao`. Fazer T028 passar.
 - [ ] T031 [P] [US2] Adicionar a `app/src/main/res/values/strings.xml` o texto fixo do alerta (encaminhamento à oficina, sem instrução de reparo) e o rótulo "Possíveis causas".
 - [ ] T032 [US2] Em `main/ui/ConsultaScreen.kt`:
   - bloco 2: alerta vermelho no topo, com `ic_emergency` e cores de alerta;
   - faixa de urgência (7b) com fundo vermelho claro quando houver alerta;
-  - resposta `Seguranca` mostrando orientação + causas + selo.
+  - resposta `Seguranca` mostrando orientação + causas + selo;
+  - `SemInformacao` com alerta: bloco 2 + mensagem de "não há informação" com sugestão de oficina.
   O vermelho só aparece nesses elementos.
 - [ ] T033 [US2] Rodar `./gradlew testDebugUnitTest`.
 
@@ -200,6 +206,7 @@ Regras gerais para todas as tarefas:
   - `freios` 0,95 → não encerra.
 - [ ] T035 [P] [US3] Acrescentar a `test/domain/TriagemTest.kt`:
   - `fora_de_escopo` 0,85 → `ForaDeEscopo`, com 0 chamadas em `FakeEmbedding` e `FakeGemini`;
+  - `fora_de_escopo` 0,85 + `noul` 0,90 → `ForaDeEscopo` (o fora de escopo prevalece sobre o alerta), com 0 chamadas em `FakeEmbedding` e `FakeGemini`;
   - `fora_de_escopo` 0,40 → segue o fluxo até `Respondido`.
 
 ### Implementation for User Story 3
@@ -283,7 +290,7 @@ Regras gerais para todas as tarefas:
 ### Phase Dependencies
 
 - **Setup (Phase 1)**: sem dependências.
-- **Foundational (Phase 2)**: depende do Setup; T005 depende de T004; T006 usa o limiar de T005 (pode começar antes com valor provisório, mas não deve ser commitado sem o valor calibrado); T011 depende de T006 e T010.
+- **Foundational (Phase 2)**: depende do Setup; T005 depende de T004 e cria `LimiarSimilaridade.kt`; T006 não depende do limiar; T008 depende de T006 e T007; T010 depende de T006; T011 depende de T006 e T010.
 - **US1 (Phase 3)**: depende da Phase 2 inteira. T015 (Retriever) depende de T005 (calibração).
 - **US2–US5 (Phases 4–7)**: dependem de US1, porque estendem `Triagem`, `ActionMap` e `ConsultaScreen`. Entre si são independentes na lógica, mas editam os mesmos arquivos: execute-as em sequência (US2 → US3 → US4 → US5).
 - **Polish (Phase 8)**: depois de todas as histórias.
@@ -297,7 +304,7 @@ Regras gerais para todas as tarefas:
 ### Parallel Opportunities
 
 - Phase 1: T003 em paralelo com T001/T002.
-- Phase 2: T004, T006, T007, T008, T009 e T010 em paralelo (arquivos diferentes).
+- Phase 2: T004, T006, T007 e T009 em paralelo (arquivos diferentes); T008 e T010 em paralelo depois de T006/T007.
 - US1: testes T012, T013 e T014 em paralelo; T017 e T018 em paralelo; T020, T021 e T022 em paralelo.
 - US2 a US5: o teste de `ActionMapTest` e o de `TriagemTest` de cada fase em paralelo; strings.xml em paralelo com o domínio.
 

@@ -11,9 +11,10 @@
   nem quando o modelo generativo ou a base técnica o fizerem; a regra de domínio prevalece.
 - A decisão de criticidade MUST viver em `domain/` (ex.: ActionMap), ser determinística e não
   depender só da saída do modelo.
-- A regra de criticidade combina a tag `critico` do registro recuperado e o campo `noul` de
-  `bloqueio_oficina` do Gemini Decisions (>= 0,5); o modelo generativo (Gemini Flash) nunca
-  decide a criticidade.
+- A regra de criticidade combina três sinais, e basta um deles para o alerta vermelho: a tag
+  `critico` do registro recuperado; o campo `noul` de `bloqueio_oficina` do Gemini Decisions
+  (>= 0,5); e o sistema classificado em `freios`, `direcao_suspensao` ou `arrefecimento` com
+  confiança >= 0,6. O modelo generativo (Gemini Flash) nunca decide a criticidade.
 
 Justificativa: um conselho errado em freio ou direção pode causar acidente; o custo de
 encaminhar a mais é baixo, o de encaminhar a menos é inaceitável.
@@ -92,5 +93,12 @@ Justificativa: chave vazada em APK ou repositório é comprometida para sempre.
   para princípio ou seção nova ou ampliação material; PATCH para redação e esclarecimentos.
 - Conformidade: toda revisão de código e todo `/speckit-analyze` MUST checar os princípios;
   complexidade além da stack definida MUST ser justificada no plano.
+- Registro de emendas:
+  - 1.1.0 (2026-12-14), MINOR: Princípio I ganha o 3º sinal de criticidade (sistema em
+    `freios`, `direcao_suspensao` ou `arrefecimento` com confiança >= 0,6). Motivo: o
+    `/speckit-analyze` da spec 001 mostrou que um sintoma de freio com `noul` < 0,5 e sem
+    registro recuperado terminava sem encaminhamento à oficina, contrariando o 2º item do
+    Princípio I. Impacto: spec, plano, data-model, contratos e tarefas da spec 001 atualizados.
+  - 1.0.0 (2026-12-14): ratificação.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-14 | **Last Amended**: 2026-12-14
+**Version**: 1.1.0 | **Ratified**: 2026-12-14 | **Last Amended**: 2026-12-14

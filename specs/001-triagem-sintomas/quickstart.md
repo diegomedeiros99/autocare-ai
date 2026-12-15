@@ -48,7 +48,7 @@ Cobrem SC-001, SC-002, SC-003, SC-005 e SC-007 com fakes.
 | 5 | Onix, sem uso severo: "quando trocar o óleo?" | Selo Específica, fonte do manual do Onix |
 | 6 | Onix, com uso severo: "quando trocar o óleo?" | Selo Específica + nota de uso severo (fonte: manual p. 213) |
 | 7 | Outro, com uso severo: "quando trocar o óleo?" | Selo Perfil; sem nota |
-| 8 | "o ar-condicionado não gela" | "Não há informação na base"; sem selo |
+| 8 | "o ar-condicionado não gela" | "Não há informação na base" + sugestão de procurar uma oficina; sem selo |
 | 9 | Modo avião + Consultar | Mensagem de erro + Tentar de novo |
 | 10 | Ícone de ajuda de uso severo | Lista das 5 condições |
 
