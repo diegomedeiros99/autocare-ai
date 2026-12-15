@@ -279,10 +279,11 @@ Regras gerais para todas as tarefas:
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T051 [P] Conferir com `grep` que `app/src/main` não contém textos de exemplo das telas do Stitch (ex.: "v2.4", "Dexos 1 Gen 3", "5.000 km", "pare o veículo imediatamente") nem nenhuma chave literal; corrigir o que aparecer.
-- [ ] T052 Rodar `./gradlew :app:lintDebug` e corrigir erros novos.
-- [ ] T053 Executar o roteiro de `specs/001-triagem-sintomas/quickstart.md` (testes, build e os 10 casos manuais no aparelho, que o usuário executa), anotando o tempo dos casos 1 a 7 (SC-004).
-- [ ] T054 [P] Atualizar `CLAUDE.md` (seção Stack/Pacotes) com as classes novas (`Triagem`, interfaces em `domain/`) e o limiar calibrado, se for útil para sessões futuras.
+- [X] T051 [P] Conferir com `grep` que `app/src/main` não contém textos de exemplo das telas do Stitch (ex.: "v2.4", "Dexos 1 Gen 3", "5.000 km", "pare o veículo imediatamente") nem nenhuma chave literal; corrigir o que aparecer.
+- [X] T052 Rodar `./gradlew :app:lintDebug` e corrigir erros novos.
+- [X] T053 Executar o roteiro de `specs/001-triagem-sintomas/quickstart.md` (testes, build e os 10 casos manuais no aparelho, que o usuário executa), anotando o tempo dos casos 1 a 7 (SC-004).
+  - Resultado (2026-12-15, emulador): os 10 casos passaram. Tempos SC-004 (meta ≤ 10 s): caso 1: 6 s; casos 2 a 7: 1 s cada.
+- [X] T054 [P] Atualizar `CLAUDE.md` (seção Stack/Pacotes) com as classes novas (`Triagem`, interfaces em `domain/`) e o limiar calibrado, se for útil para sessões futuras.
 
 ---
 

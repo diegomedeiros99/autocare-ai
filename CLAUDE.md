@@ -9,8 +9,12 @@ App Android de triagem de sintomas automotivos. O usuário descreve um sintoma; 
 
 ## Stack e arquitetura
 Kotlin, Jetpack Compose, ViewModel + StateFlow, OkHttp, kotlinx.serialization. MVVM simples. Sem Hilt, Room ou Navigation.
-Pacotes (sob `br.com.autocare`): `data/` (clientes de API), `domain/` (ActionMap, Retriever), `ui/`.
-Manter clientes externos (Decisions, Embedding, Gemini) atrás de interfaces para permitir fakes nos testes.
+Pacotes (sob `br.com.autocare`):
+- `domain/`: `Triagem` (orquestra classificar → buscar → responder), `ActionMap` (alerta vermelho, aviso amarelo, fora de escopo), `Retriever` (cosseno + troca de variante + nota de uso severo), `Modelos.kt`, interfaces `DecisionsClient`/`EmbeddingClient`/`GeminiClient` em `Clientes.kt`, `LIMIAR_SIMILARIDADE = 0.74` (calibrado, research.md R4).
+- `data/`: `GeminiHttp` (timeouts, novas tentativas, chave mascarada nos logs), clientes HTTP das 3 APIs, `BaseTecnicaLoader`.
+- `ui/`: `ConsultaScreen`, `ConsultaViewModel`, `Apresentacao` (regras de exibição testáveis).
+Dependências montadas à mão em `MainActivity`. Fakes dos clientes em `app/src/test/.../fakes/Fakes.kt`.
+Modelos: `gemini-decision-1`, `gemini-embedding-2` (768 dim.), `gemini-3.5-flash-lite` (ADR 0007).
 
 Versões e dependências ficam em `gradle/libs.versions.toml`; adicione bibliotecas lá e referencie via `libs.*`. minSdk 26, compileSdk/targetSdk 37, Java 11.
 
@@ -31,8 +35,8 @@ No Windows, use `gradlew.bat` (PowerShell) ou `./gradlew` (Git Bash).
 ```bash
 ./gradlew :app:assembleDebug              # build debug
 ./gradlew testDebugUnitTest               # testes unitários (JVM)
-./gradlew testDebugUnitTest --tests "br.com.autocare.ExampleUnitTest"                     # uma classe
-./gradlew testDebugUnitTest --tests "br.com.autocare.ExampleUnitTest.addition_isCorrect"  # um método
+./gradlew testDebugUnitTest --tests "br.com.autocare.domain.ActionMapTest"   # uma classe
+./gradlew testDebugUnitTest --tests "br.com.autocare.domain.TriagemTest.*fora*"  # métodos por padrão
 ./gradlew :app:connectedDebugAndroidTest  # testes instrumentados (precisa de dispositivo)
 ./gradlew :app:lintDebug                  # Android Lint
 ```
