@@ -90,18 +90,18 @@ Regras gerais para todas as tarefas:
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T012 [P] [US1] Escrever `test/data/DecisionsParserTest.kt` com `app/src/test/resources/decisions_resposta.json`. Conferir:
+- [X] T012 [P] [US1] Escrever `test/data/DecisionsParserTest.kt` com `app/src/test/resources/decisions_resposta.json`. Conferir:
   - sistema `freios`, confiança 0,9993;
   - urgência "Crítica" com 0,5655 pelo argmax de `probabilities` + `legend`, e não pelo `score` (data-model.md `Classificacao.urgencia`);
   - `bloqueioOficina` = 0,9756, lido de `noul` (data-model.md `Classificacao.bloqueioOficina`);
   - mapas lidos por chave, com chaves de nível em string.
-- [ ] T013 [P] [US1] Escrever em `test/domain/RetrieverTest.kt` os testes de base:
+- [X] T013 [P] [US1] Escrever em `test/domain/RetrieverTest.kt` os testes de base:
   - `cosseno` de vetores iguais = 1, ortogonais = 0, com normas diferentes;
   - o melhor registro vem da base inteira;
   - similaridade abaixo do limiar devolve `null`;
   - com `Modelo.OUTRO` e sem uso severo, quando o melhor é o registro de Perfil do grupo, o escolhido é o Genérico (data-model.md `RegistroBase.aplicaA`, "Compatibilidade");
   - a ordem de preferência Específica > Perfil > Genérica é respeitada (data-model.md `Camada`).
-- [ ] T014 [P] [US1] Escrever em `test/domain/TriagemTest.kt` os casos de US1:
+- [X] T014 [P] [US1] Escrever em `test/domain/TriagemTest.kt` os casos de US1:
   - classificação comum + registro não crítico → `Respondido`, com camada e fonte do escolhido e `Resposta.Gerada`; `FakeGemini` chamado 1 vez;
   - `FakeGemini` devolvendo `NaoConstaNaBase` → resposta `NaoConstaNaBase`, mantendo camada e fonte;
   - Retriever sem correspondência → `SemInformacao` e `FakeGemini` com 0 chamadas (FR-017);
@@ -109,44 +109,44 @@ Regras gerais para todas as tarefas:
 
 ### Implementation for User Story 1
 
-- [ ] T015 [US1] Implementar `cosseno` e `Retriever` em `main/domain/Retriever.kt`:
+- [X] T015 [US1] Implementar `cosseno` e `Retriever` em `main/domain/Retriever.kt`:
   - recebe a base e o limiar (`LIMIAR_SIMILARIDADE` de T005);
   - acha o melhor registro na base inteira (data-model.md `Recuperacao.melhor`);
   - devolve `null` quando `Recuperacao.similaridade` < limiar (data-model.md `Recuperacao.similaridade`);
   - troca pelo registro mais específico do mesmo grupo compatível com `Consulta.modelo` e `Consulta.usoSevero`, conforme data-model.md "Compatibilidade" e `Camada`;
   - devolve `Recuperacao` com `notaUsoSevero = null` (a nota entra em US5).
   Fazer T013 passar.
-- [ ] T016 [US1] Implementar `main/data/DecisionsClientHttp.kt` (implementa `DecisionsClient`):
+- [X] T016 [US1] Implementar `main/data/DecisionsClientHttp.kt` (implementa `DecisionsClient`):
   - corpo com `gemini-decision-1` e as perguntas `sistema`, `urgencia` e `bloqueio_oficina`, com as mesmas instruções e critérios de `docs/exemplos/decisions_referencia.md`;
   - DTOs da resposta e uma função pura `parseClassificacao(json: String): Classificacao` (urgência por argmax + `legend`; bloqueio por `noul`; `choice` fora das 7 chaves = exceção, conforme data-model.md `Classificacao.sistema`).
   Fazer T012 passar.
-- [ ] T017 [P] [US1] Implementar `main/data/EmbeddingClientHttp.kt` (implementa `EmbeddingClient`): POST em `/models/gemini-embedding-2:embedContent`, texto `task: search result | query: {sintoma}`, `output_dimensionality: 768`. Ler `embedding.values`; tamanho diferente de 768 é erro. Ver contracts/apis-externas.md §2.
-- [ ] T018 [P] [US1] Implementar `main/data/GeminiClientHttp.kt` (implementa `GeminiClient`): POST em `/models/gemini-3.8-flash:generateContent`.
+- [X] T017 [P] [US1] Implementar `main/data/EmbeddingClientHttp.kt` (implementa `EmbeddingClient`): POST em `/models/gemini-embedding-2:embedContent`, texto `task: search result | query: {sintoma}`, `output_dimensionality: 768`. Ler `embedding.values`; tamanho diferente de 768 é erro. Ver contracts/apis-externas.md §2.
+- [X] T018 [P] [US1] Implementar `main/data/GeminiClientHttp.kt` (implementa `GeminiClient`): POST em `/models/gemini-3.8-flash:generateContent`.
   - `systemInstruction` (research.md R6): responder em português, só com base no trecho, sem conhecimento externo, sem reparo caseiro em freios, direção ou superaquecimento, e `SEM_INFORMACAO` quando a resposta não estiver no trecho;
   - trecho delimitado com sintoma, causas, orientação e fonte do registro;
   - `thinkingLevel: "low"`;
   - texto lido de `candidates[0].content.parts[*].text`; `SEM_INFORMACAO` vira `Resposta.NaoConstaNaBase`; texto vazio é erro.
   Nome do modelo numa constante.
-- [ ] T019 [US1] Implementar `Triagem` em `main/domain/Triagem.kt`, com o fluxo base de contracts/interfaces-dominio.md "Orquestração":
+- [X] T019 [US1] Implementar `Triagem` em `main/domain/Triagem.kt`, com o fluxo base de contracts/interfaces-dominio.md "Orquestração":
   - classificar → vetorizar → recuperar (`null` → `SemInformacao`) → `gemini.responder` → `Respondido`;
   - capturar exceções por etapa em `Erro(etapa)`.
   Deixar pontos claros para os sinais de US2 a US5. Fazer T014 passar.
-- [ ] T020 [P] [US1] Ajustar o tema em `main/ui/theme/Color.kt` e `main/ui/theme/Theme.kt`: paleta neutra clara de research.md R8, com dynamic color desligado. Definir cores nomeadas para o alerta (vermelho `#BA1A1A` / `#FFDAD6` / `#93000A`) e para o aviso (amarelo `#945400` / `#FFF0C2` / `#4D2800`), usadas só nesses blocos.
-- [ ] T021 [P] [US1] Importar os ícones Material Symbols como Vector Drawables em `app/src/main/res/drawable/`: `ic_directions_car.xml`, `ic_info.xml`, `ic_search.xml`, `ic_menu_book.xml`, `ic_warning.xml`, `ic_emergency.xml`. Não usar `material-icons-extended`.
-- [ ] T022 [P] [US1] Adicionar a `app/src/main/res/values/strings.xml` os textos fixos de US1: título, rótulos "Onix 1.0 2020-2024", "Outro", "Uso severo", campo "Sintoma", "Consultar", "Urgência", nomes legíveis dos sistemas (contracts/ui-consulta.md), a mensagem "Não há essa informação na base técnica. Procure uma oficina para avaliar o veículo." (research.md R6; usada em `NaoConstaNaBase` e `SemInformacao`), mensagem de erro e "Tentar de novo".
-- [ ] T023 [US1] Implementar `main/ui/ConsultaViewModel.kt`:
+- [X] T020 [P] [US1] Ajustar o tema em `main/ui/theme/Color.kt` e `main/ui/theme/Theme.kt`: paleta neutra clara de research.md R8, com dynamic color desligado. Definir cores nomeadas para o alerta (vermelho `#BA1A1A` / `#FFDAD6` / `#93000A`) e para o aviso (amarelo `#945400` / `#FFF0C2` / `#4D2800`), usadas só nesses blocos.
+- [X] T021 [P] [US1] Importar os ícones Material Symbols como Vector Drawables em `app/src/main/res/drawable/`: `ic_directions_car.xml`, `ic_info.xml`, `ic_search.xml`, `ic_menu_book.xml`, `ic_warning.xml`, `ic_emergency.xml`. Não usar `material-icons-extended`.
+- [X] T022 [P] [US1] Adicionar a `app/src/main/res/values/strings.xml` os textos fixos de US1: título, rótulos "Onix 1.0 2020-2024", "Outro", "Uso severo", campo "Sintoma", "Consultar", "Urgência", nomes legíveis dos sistemas (contracts/ui-consulta.md), a mensagem "Não há essa informação na base técnica. Procure uma oficina para avaliar o veículo." (research.md R6; usada em `NaoConstaNaBase` e `SemInformacao`), mensagem de erro e "Tentar de novo".
+- [X] T023 [US1] Implementar `main/ui/ConsultaViewModel.kt`:
   - `StateFlow<ConsultaUiState>` conforme data-model.md "Estado da tela" (`ConsultaUiState.carregando` verdadeiro do início ao fim de `triagem.consultar`; `ConsultaUiState.podeConsultar` = `!carregando && sintoma.isNotBlank()`; `ConsultaUiState.resultado` substituído a cada consulta);
   - eventos: escolher modelo, alternar uso severo, editar sintoma, consultar (lança `triagem.consultar` em `viewModelScope`; ignora o toque se já estiver carregando) e tentar de novo.
-- [ ] T024 [US1] Implementar `main/ui/ConsultaScreen.kt` conforme contracts/ui-consulta.md:
+- [X] T024 [US1] Implementar `main/ui/ConsultaScreen.kt` conforme contracts/ui-consulta.md:
   - blocos 1, 3, 4 (indicador enquanto data-model.md `ConsultaUiState.carregando`), 7 (7a chips, 7b urgência, 7c resposta `Gerada` / `NaoConstaNaBase` / `SemInformacao`, 7e selo com camada e fonte) e 8 (erro com "Tentar de novo");
   - layout das telas claras do Stitch: cards com borda, chips, botão de largura total.
   Sem diálogo de ajuda ainda (US5).
-- [ ] T025 [US1] Atualizar `main/MainActivity.kt` para montar as dependências à mão:
+- [X] T025 [US1] Atualizar `main/MainActivity.kt` para montar as dependências à mão:
   - carregar a base de `assets/base_tecnica.json` com `BaseTecnicaLoader`;
   - criar `GeminiHttp(BuildConfig.GEMINI_API_KEY)`, os três clientes, `Retriever(base, LIMIAR_SIMILARIDADE)` e `Triagem`;
   - criar `ConsultaViewModel` via `viewModelFactory { initializer { … } }` e exibir `ConsultaScreen`.
   Apagar `ExampleUnitTest`/`ExampleInstrumentedTest` só se estiverem sem uso.
-- [ ] T026 [US1] Rodar `./gradlew testDebugUnitTest` e `./gradlew :app:assembleDebug`; corrigir falhas.
+- [X] T026 [US1] Rodar `./gradlew testDebugUnitTest` e `./gradlew :app:assembleDebug`; corrigir falhas.
 
 **Checkpoint**: MVP funcional. Consulta com resposta, selo e fonte; sem correspondência na base, "não há informação" com sugestão de oficina.
 

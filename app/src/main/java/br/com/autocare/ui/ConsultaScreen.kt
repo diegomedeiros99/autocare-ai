@@ -1,0 +1,341 @@
+package br.com.autocare.ui
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.collectAsState
+import br.com.autocare.R
+import br.com.autocare.domain.Camada
+import br.com.autocare.domain.Classificacao
+import br.com.autocare.domain.Modelo
+import br.com.autocare.domain.RegistroBase
+import br.com.autocare.domain.Resposta
+import br.com.autocare.domain.ResultadoTriagem
+import kotlin.math.roundToInt
+
+/** Tela única da triagem (contracts/ui-consulta.md). */
+@Composable
+fun ConsultaScreen(viewModel: ConsultaViewModel) {
+    val estado by viewModel.estado.collectAsState()
+    ConsultaConteudo(
+        estado = estado,
+        aoEscolherModelo = viewModel::escolherModelo,
+        aoAlternarUsoSevero = viewModel::alternarUsoSevero,
+        aoEditarSintoma = viewModel::editarSintoma,
+        aoConsultar = viewModel::consultar,
+        aoTentarDeNovo = viewModel::tentarDeNovo,
+    )
+}
+
+@Composable
+private fun ConsultaConteudo(
+    estado: ConsultaUiState,
+    aoEscolherModelo: (Modelo) -> Unit,
+    aoAlternarUsoSevero: (Boolean) -> Unit,
+    aoEditarSintoma: (String) -> Unit,
+    aoConsultar: () -> Unit,
+    aoTentarDeNovo: () -> Unit,
+) {
+    Scaffold(
+        topBar = { BarraSuperior() },
+        containerColor = MaterialTheme.colorScheme.background,
+    ) { margens ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(margens)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            // Bloco 3 (+ 4 no botão)
+            CardConsulta(estado, aoEscolherModelo, aoAlternarUsoSevero, aoEditarSintoma, aoConsultar)
+
+            when (val r = estado.resultado) {
+                null -> Unit
+                is ResultadoTriagem.Respondido -> CardResultado(r.classificacao) {
+                    BlocoResposta(r.resposta)
+                    Selo(r.registro)
+                }
+                is ResultadoTriagem.SemInformacao -> CardResultado(r.classificacao) {
+                    Text(stringResource(R.string.sem_informacao_base))
+                }
+                is ResultadoTriagem.Erro -> BlocoErro(aoTentarDeNovo)
+                ResultadoTriagem.ForaDeEscopo -> Unit // bloco 6 entra na US3
+            }
+        }
+    }
+}
+
+// ---- Bloco 1 ----
+
+@Composable
+private fun BarraSuperior() {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLowest) {
+        Column(Modifier.statusBarsPadding()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(painterResource(R.drawable.ic_directions_car), contentDescription = null)
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    stringResource(R.string.titulo),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+        }
+    }
+}
+
+// ---- Bloco 3 ----
+
+@Composable
+private fun CardConsulta(
+    estado: ConsultaUiState,
+    aoEscolherModelo: (Modelo) -> Unit,
+    aoAlternarUsoSevero: (Boolean) -> Unit,
+    aoEditarSintoma: (String) -> Unit,
+    aoConsultar: () -> Unit,
+) {
+    CardBorda {
+        Text(stringResource(R.string.rotulo_modelo), style = MaterialTheme.typography.labelLarge)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = estado.modelo == Modelo.ONIX,
+                onClick = { aoEscolherModelo(Modelo.ONIX) },
+                label = { Text(stringResource(R.string.modelo_onix)) },
+                enabled = !estado.carregando,
+            )
+            FilterChip(
+                selected = estado.modelo == Modelo.OUTRO,
+                onClick = { aoEscolherModelo(Modelo.OUTRO) },
+                label = { Text(stringResource(R.string.modelo_outro)) },
+                enabled = !estado.carregando,
+            )
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.uso_severo), modifier = Modifier.weight(1f))
+            Switch(
+                checked = estado.usoSevero,
+                onCheckedChange = aoAlternarUsoSevero,
+                enabled = !estado.carregando,
+            )
+        }
+        OutlinedTextField(
+            value = estado.sintoma,
+            onValueChange = aoEditarSintoma,
+            label = { Text(stringResource(R.string.campo_sintoma)) },
+            placeholder = { Text(stringResource(R.string.dica_sintoma)) },
+            minLines = 3,
+            enabled = !estado.carregando,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Button(
+            onClick = aoConsultar,
+            enabled = estado.podeConsultar,
+            shape = RoundedCornerShape(8.dp),
+            modifier = Modifier.fillMaxWidth().height(48.dp),
+        ) {
+            if (estado.carregando) {
+                // Bloco 4
+                CircularProgressIndicator(
+                    modifier = Modifier.size(18.dp),
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.consultando))
+            } else {
+                Icon(painterResource(R.drawable.ic_search), contentDescription = null,
+                    modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.consultar))
+            }
+        }
+    }
+}
+
+// ---- Bloco 7 ----
+
+@Composable
+private fun CardResultado(classificacao: Classificacao, conteudo: @Composable () -> Unit) {
+    CardBorda {
+        // 7a
+        Etiqueta(
+            stringResource(
+                R.string.sistema_confianca,
+                stringResource(nomeSistema(classificacao.sistema)),
+                percentual(classificacao.confiancaSistema),
+            )
+        )
+        // 7b
+        FaixaUrgencia(classificacao)
+        // 7c, 7e
+        conteudo()
+    }
+}
+
+@Composable
+private fun FaixaUrgencia(classificacao: Classificacao) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = RoundedCornerShape(8.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.urgencia_nivel, classificacao.urgencia.nome),
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f),
+            )
+            Text(stringResource(R.string.percentual, percentual(classificacao.urgencia.probabilidade)))
+        }
+    }
+}
+
+@Composable
+private fun BlocoResposta(resposta: Resposta) {
+    when (resposta) {
+        is Resposta.Gerada -> Text(resposta.texto, style = MaterialTheme.typography.bodyLarge)
+        Resposta.NaoConstaNaBase -> Text(stringResource(R.string.sem_informacao_base))
+        is Resposta.Seguranca -> Text(resposta.orientacao) // detalhado na US2
+    }
+}
+
+@Composable
+private fun Selo(registro: RegistroBase) {
+    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+    Row(verticalAlignment = Alignment.Top) {
+        Icon(
+            painterResource(R.drawable.ic_menu_book), contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(18.dp),
+        )
+        Spacer(Modifier.width(8.dp))
+        Column {
+            Text(
+                stringResource(R.string.selo_camada, stringResource(nomeCamada(registro.camada))),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Text(
+                stringResource(R.string.selo_fonte, registro.fonte),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+// ---- Bloco 8 ----
+
+@Composable
+private fun BlocoErro(aoTentarDeNovo: () -> Unit) {
+    CardBorda {
+        Text(stringResource(R.string.erro_consulta))
+        OutlinedButton(onClick = aoTentarDeNovo, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.tentar_de_novo))
+        }
+    }
+}
+
+// ---- Auxiliares ----
+
+@Composable
+private fun CardBorda(
+    cor: Color = MaterialTheme.colorScheme.surfaceContainerLowest,
+    borda: Color = MaterialTheme.colorScheme.outline,
+    conteudo: @Composable () -> Unit,
+) {
+    OutlinedCard(
+        colors = CardDefaults.outlinedCardColors(containerColor = cor),
+        border = BorderStroke(1.dp, borda),
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) { conteudo() }
+    }
+}
+
+@Composable
+private fun Etiqueta(texto: String) {
+    Surface(
+        shape = RoundedCornerShape(8.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+    ) {
+        Text(
+            texto,
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+        )
+    }
+}
+
+private fun percentual(p: Double): Int = (p * 100).roundToInt()
+
+@StringRes
+private fun nomeSistema(chave: String): Int = when (chave) {
+    "freios" -> R.string.sistema_freios
+    "arrefecimento" -> R.string.sistema_arrefecimento
+    "lubrificacao" -> R.string.sistema_lubrificacao
+    "motor_ignicao" -> R.string.sistema_motor_ignicao
+    "direcao_suspensao" -> R.string.sistema_direcao_suspensao
+    "eletrica_bateria" -> R.string.sistema_eletrica_bateria
+    else -> R.string.sistema_fora_de_escopo
+}
+
+@StringRes
+private fun nomeCamada(camada: Camada): Int = when (camada) {
+    Camada.ESPECIFICA -> R.string.camada_especifica
+    Camada.PERFIL -> R.string.camada_perfil
+    Camada.GENERICA -> R.string.camada_generica
+}

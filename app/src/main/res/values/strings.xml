@@ -1,3 +1,37 @@
 <resources>
     <string name="app_name">AutoCare</string>
+
+    <!-- US1: consulta -->
+    <string name="titulo">AutoCare AI</string>
+    <string name="rotulo_modelo">Modelo do veículo</string>
+    <string name="modelo_onix">Onix 1.0 2020-2024</string>
+    <string name="modelo_outro">Outro</string>
+    <string name="uso_severo">Uso severo</string>
+    <string name="campo_sintoma">Sintoma</string>
+    <string name="dica_sintoma">Descreva o que o carro está apresentando</string>
+    <string name="consultar">Consultar</string>
+    <string name="consultando">Consultando…</string>
+
+    <!-- US1: resultado -->
+    <string name="sistema_confianca">%1$s · %2$d%%</string>
+    <string name="urgencia_nivel">Urgência: %1$s</string>
+    <string name="percentual">%1$d%%</string>
+    <string name="sem_informacao_base">Não há essa informação na base técnica. Procure uma oficina para avaliar o veículo.</string>
+    <string name="selo_camada">Camada: %1$s</string>
+    <string name="selo_fonte">Fonte: %1$s</string>
+    <string name="erro_consulta">Não foi possível concluir a consulta. Verifique a conexão e tente de novo.</string>
+    <string name="tentar_de_novo">Tentar de novo</string>
+
+    <string name="camada_especifica">Específica</string>
+    <string name="camada_perfil">Perfil</string>
+    <string name="camada_generica">Genérica</string>
+
+    <!-- Nomes legíveis dos sistemas (contracts/ui-consulta.md) -->
+    <string name="sistema_freios">Freios</string>
+    <string name="sistema_arrefecimento">Arrefecimento</string>
+    <string name="sistema_lubrificacao">Lubrificação</string>
+    <string name="sistema_motor_ignicao">Motor e ignição</string>
+    <string name="sistema_direcao_suspensao">Direção e suspensão</string>
+    <string name="sistema_eletrica_bateria">Elétrica e bateria</string>
+    <string name="sistema_fora_de_escopo">Fora de escopo</string>
 </resources>
