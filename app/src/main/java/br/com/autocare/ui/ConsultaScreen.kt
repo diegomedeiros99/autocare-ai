@@ -109,7 +109,10 @@ private fun ConsultaConteudo(
                     Text(stringResource(R.string.sem_informacao_base))
                 }
                 is ResultadoTriagem.Erro -> BlocoErro(r.tipoFalha, aoTentarDeNovo)
-                ResultadoTriagem.ForaDeEscopo -> Unit // bloco 6 entra na US3
+                // Bloco 6: só a mensagem, sem urgência, alertas, selo ou resposta (FR-015).
+                ResultadoTriagem.ForaDeEscopo -> CardBorda {
+                    Text(stringResource(R.string.fora_de_escopo))
+                }
             }
         }
     }

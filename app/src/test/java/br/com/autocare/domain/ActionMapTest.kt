@@ -71,4 +71,26 @@ class ActionMapTest {
         val c = classificacaoTeste(sistema = "eletrica_bateria", confianca = 0.95, noul = 0.10)
         assertFalse(ActionMap.alertaVermelho(c, naoCritico))
     }
+
+    // ---- Fora de escopo (US3) ----
+
+    @Test
+    fun `fora_de_escopo 0,85 encerra`() {
+        assertTrue(ActionMap.encerraForaDeEscopo(classificacaoTeste(FORA_DE_ESCOPO, 0.85)))
+    }
+
+    @Test
+    fun `fora_de_escopo 0,60 encerra (limite inclusivo)`() {
+        assertTrue(ActionMap.encerraForaDeEscopo(classificacaoTeste(FORA_DE_ESCOPO, 0.60)))
+    }
+
+    @Test
+    fun `fora_de_escopo 0,40 nao encerra`() {
+        assertFalse(ActionMap.encerraForaDeEscopo(classificacaoTeste(FORA_DE_ESCOPO, 0.40)))
+    }
+
+    @Test
+    fun `freios 0,95 nao encerra`() {
+        assertFalse(ActionMap.encerraForaDeEscopo(classificacaoTeste("freios", 0.95)))
+    }
 }

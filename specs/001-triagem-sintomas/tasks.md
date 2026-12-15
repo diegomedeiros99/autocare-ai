@@ -200,22 +200,22 @@ Regras gerais para todas as tarefas:
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T034 [P] [US3] Acrescentar a `test/domain/ActionMapTest.kt`, para `encerraForaDeEscopo` (data-model.md `Classificacao.confiancaSistema`):
+- [X] T034 [P] [US3] Acrescentar a `test/domain/ActionMapTest.kt`, para `encerraForaDeEscopo` (data-model.md `Classificacao.confiancaSistema`):
   - `fora_de_escopo` 0,85 → encerra;
   - 0,60 → encerra (limite inclusivo);
   - 0,40 → não encerra;
   - `freios` 0,95 → não encerra.
-- [ ] T035 [P] [US3] Acrescentar a `test/domain/TriagemTest.kt`:
+- [X] T035 [P] [US3] Acrescentar a `test/domain/TriagemTest.kt`:
   - `fora_de_escopo` 0,85 → `ForaDeEscopo`, com 0 chamadas em `FakeEmbedding` e `FakeGemini`;
   - `fora_de_escopo` 0,85 + `noul` 0,90 → `ForaDeEscopo` (o fora de escopo prevalece sobre o alerta), com 0 chamadas em `FakeEmbedding` e `FakeGemini`;
   - `fora_de_escopo` 0,40 → segue o fluxo até `Respondido`.
 
 ### Implementation for User Story 3
 
-- [ ] T036 [US3] Implementar `ActionMap.encerraForaDeEscopo` em `main/domain/ActionMap.kt` e a saída antecipada em `main/domain/Triagem.kt`, logo após a classificação. Fazer T034 e T035 passarem.
-- [ ] T037 [P] [US3] Adicionar a `app/src/main/res/values/strings.xml` a mensagem fixa de fora do domínio.
-- [ ] T038 [US3] Em `main/ui/ConsultaScreen.kt`, bloco 6: com `ForaDeEscopo`, mostrar só a mensagem, sem urgência, alertas, selo ou resposta (FR-015; a tela do Stitch diverge, a spec prevalece).
-- [ ] T039 [US3] Rodar `./gradlew testDebugUnitTest`.
+- [X] T036 [US3] Implementar `ActionMap.encerraForaDeEscopo` em `main/domain/ActionMap.kt` e a saída antecipada em `main/domain/Triagem.kt`, logo após a classificação. Fazer T034 e T035 passarem.
+- [X] T037 [P] [US3] Adicionar a `app/src/main/res/values/strings.xml` a mensagem fixa de fora do domínio.
+- [X] T038 [US3] Em `main/ui/ConsultaScreen.kt`, bloco 6: com `ForaDeEscopo`, mostrar só a mensagem, sem urgência, alertas, selo ou resposta (FR-015; a tela do Stitch diverge, a spec prevalece).
+- [X] T039 [US3] Rodar `./gradlew testDebugUnitTest`.
 
 **Checkpoint**: perguntas fora do domínio não geram custo nem resposta.
 

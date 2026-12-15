@@ -30,6 +30,9 @@
     <string name="possiveis_causas">Possíveis causas</string>
     <string name="item_causa">• %1$s</string>
 
+    <!-- US3: fora do domínio -->
+    <string name="fora_de_escopo">Esta pergunta não parece ser sobre manutenção de veículos. Descreva um sintoma do carro, como um ruído, uma luz no painel ou um comportamento ao dirigir.</string>
+
     <string name="camada_especifica">Específica</string>
     <string name="camada_perfil">Perfil</string>
     <string name="camada_generica">Genérica</string>

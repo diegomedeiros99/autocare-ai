@@ -200,6 +200,43 @@ class TriagemTest {
         assertEquals(0, gemini.chamadas)
     }
 
+    // ---- US3: fora de escopo ----
+
+    @Test
+    fun `fora_de_escopo 0,85 encerra sem embedding nem gemini`() = runTest {
+        decisions.resposta = classificacaoTeste(sistema = FORA_DE_ESCOPO, confianca = 0.85)
+
+        val r = triagem().consultar(consulta)
+
+        assertSame(ResultadoTriagem.ForaDeEscopo, r)
+        assertEquals(1, decisions.chamadas)
+        assertEquals(0, embedding.chamadas)
+        assertEquals(0, gemini.chamadas)
+    }
+
+    @Test
+    fun `fora_de_escopo prevalece sobre noul alto`() = runTest {
+        decisions.resposta =
+            classificacaoTeste(sistema = FORA_DE_ESCOPO, confianca = 0.85, noul = 0.90)
+
+        val r = triagem().consultar(consulta)
+
+        assertSame(ResultadoTriagem.ForaDeEscopo, r)
+        assertEquals(0, embedding.chamadas)
+        assertEquals(0, gemini.chamadas)
+    }
+
+    @Test
+    fun `fora_de_escopo 0,40 segue o fluxo ate Respondido`() = runTest {
+        decisions.resposta = classificacaoTeste(sistema = FORA_DE_ESCOPO, confianca = 0.40)
+
+        val r = triagem().consultar(consulta)
+
+        assertTrue(r is ResultadoTriagem.Respondido)
+        assertEquals(1, embedding.chamadas)
+        assertEquals(1, gemini.chamadas)
+    }
+
     @Test
     fun `sintoma vai aparado para o Decisions`() = runTest {
         var recebido = ""

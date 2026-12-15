@@ -22,7 +22,8 @@ class Triagem(
             decisions.classificar(sintoma)
         }
 
-        // 2. Fora de escopo (US3) entra aqui.
+        // 2. Fora de escopo: encerra sem outras chamadas, antes de qualquer alerta (FR-005, SC-003).
+        if (ActionMap.encerraForaDeEscopo(classificacao)) return ResultadoTriagem.ForaDeEscopo
 
         // 3. Sinais da classificação: alerta (FR-006, FR-010a) e aviso amarelo (US4).
         val avisoAmarelo = false
