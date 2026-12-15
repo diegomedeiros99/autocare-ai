@@ -29,8 +29,9 @@ Separar o fluxo em duas etapas:
   1. O sintoma é vetorizado com o `gemini-embedding-2`.
   2. O Retriever busca por cosseno na base técnica local e troca o registro pela variante mais
      específica do grupo.
-  3. O `gemini-3.8-flash` responde só com base no trecho recuperado. Se a resposta não estiver no
-     trecho, o modelo devolve o marcador `SEM_INFORMACAO`.
+  3. O `gemini-3.5-flash-lite` (ADR 0007; antes `gemini-3.8-flash`) responde só com base no
+     trecho recuperado. Se a resposta não estiver no trecho, o modelo devolve o marcador
+     `SEM_INFORMACAO`.
 - A classe de domínio `Triagem` orquestra a ordem das etapas. Os três clientes ficam atrás de
   interfaces, com fakes nos testes.
 

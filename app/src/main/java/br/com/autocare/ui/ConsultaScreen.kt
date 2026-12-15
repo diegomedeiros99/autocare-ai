@@ -48,6 +48,7 @@ import br.com.autocare.domain.Modelo
 import br.com.autocare.domain.RegistroBase
 import br.com.autocare.domain.Resposta
 import br.com.autocare.domain.ResultadoTriagem
+import br.com.autocare.domain.TipoFalha
 import br.com.autocare.ui.theme.Alerta
 import br.com.autocare.ui.theme.AlertaContainer
 import br.com.autocare.ui.theme.AlertaTexto
@@ -107,7 +108,7 @@ private fun ConsultaConteudo(
                 is ResultadoTriagem.SemInformacao -> CardResultado(r.classificacao, alerta) {
                     Text(stringResource(R.string.sem_informacao_base))
                 }
-                is ResultadoTriagem.Erro -> BlocoErro(aoTentarDeNovo)
+                is ResultadoTriagem.Erro -> BlocoErro(r.tipoFalha, aoTentarDeNovo)
                 ResultadoTriagem.ForaDeEscopo -> Unit // bloco 6 entra na US3
             }
         }
@@ -328,9 +329,17 @@ private fun Selo(registro: RegistroBase) {
 // ---- Bloco 8 ----
 
 @Composable
-private fun BlocoErro(aoTentarDeNovo: () -> Unit) {
+private fun BlocoErro(tipo: TipoFalha, aoTentarDeNovo: () -> Unit) {
     CardBorda {
-        Text(stringResource(R.string.erro_consulta))
+        Text(
+            stringResource(
+                when (tipo) {
+                    TipoFalha.REDE -> R.string.erro_conexao
+                    TipoFalha.SERVICO -> R.string.erro_servico
+                    TipoFalha.COTA_DIARIA -> R.string.erro_cota_diaria
+                }
+            )
+        )
         OutlinedButton(onClick = aoTentarDeNovo, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.tentar_de_novo))
         }

@@ -16,7 +16,9 @@ class Triagem(
         val sintoma = consulta.sintoma.trim()
 
         // 1. Classificação.
-        val classificacao = etapa({ return ResultadoTriagem.Erro(Etapa.CLASSIFICACAO) }) {
+        val classificacao = etapa({
+            return ResultadoTriagem.Erro(Etapa.CLASSIFICACAO, causa = it, tipoFalha = tipoFalha(it))
+        }) {
             decisions.classificar(sintoma)
         }
 
@@ -29,7 +31,7 @@ class Triagem(
         // 4. Busca na base.
         val recuperacao = etapa({
             return ResultadoTriagem.Erro(
-                Etapa.BUSCA, classificacao, alertaClassificacao, avisoAmarelo,
+                Etapa.BUSCA, classificacao, alertaClassificacao, avisoAmarelo, causa = it, tipoFalha = tipoFalha(it),
             )
         }) {
             retriever.recuperar(
@@ -47,7 +49,9 @@ class Triagem(
             Resposta.Seguranca(registro.orientacao, registro.causas)
         } else {
             etapa({
-                return ResultadoTriagem.Erro(Etapa.GERACAO, classificacao, alertaVermelho, avisoAmarelo)
+                return ResultadoTriagem.Erro(
+                    Etapa.GERACAO, classificacao, alertaVermelho, avisoAmarelo, causa = it, tipoFalha = tipoFalha(it),
+                )
             }) {
                 gemini.responder(sintoma, registro)
             }
@@ -73,4 +77,12 @@ class Triagem(
         } catch (e: Exception) {
             emFalha(e)
         }
+
+    /** Só sem conexão ou timeout é falha de rede; erro HTTP ou conteúdo fora do contrato é do serviço. */
+    private fun tipoFalha(e: Exception): TipoFalha = when {
+        e is FalhaHttp && e.cotaDiaria -> TipoFalha.COTA_DIARIA
+        e is FalhaHttp -> TipoFalha.SERVICO
+        e is java.io.IOException -> TipoFalha.REDE
+        else -> TipoFalha.SERVICO
+    }
 }

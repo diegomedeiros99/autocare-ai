@@ -81,6 +81,13 @@ sealed interface Resposta {
 
 enum class Etapa { CLASSIFICACAO, BUSCA, GERACAO }
 
+/**
+ * Natureza da falha, para a mensagem da tela: [REDE] = sem conexão ou timeout;
+ * [SERVICO] = o serviço respondeu com erro HTTP ou com conteúdo fora do contrato;
+ * [COTA_DIARIA] = o limite diário de requisições da API foi atingido.
+ */
+enum class TipoFalha { REDE, SERVICO, COTA_DIARIA }
+
 sealed interface ResultadoTriagem {
     data object ForaDeEscopo : ResultadoTriagem
 
@@ -104,6 +111,9 @@ sealed interface ResultadoTriagem {
         val classificacao: Classificacao? = null,
         val alertaVermelho: Boolean = false,
         val avisoAmarelo: Boolean = false,
+        /** Exceção original, só para diagnóstico (log em debug); a tela não a exibe. */
+        val causa: Throwable? = null,
+        val tipoFalha: TipoFalha = TipoFalha.REDE,
     ) : ResultadoTriagem
 }
 

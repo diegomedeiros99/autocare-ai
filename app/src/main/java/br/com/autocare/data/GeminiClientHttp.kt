@@ -69,7 +69,7 @@ class GeminiClientHttp(private val http: GeminiHttp) : GeminiClient {
     private data class ParteDto(val text: String? = null)
 
     companion object {
-        const val MODELO_GERACAO = "gemini-3.8-flash"
+        const val MODELO_GERACAO = "gemini-3.5-flash-lite" // ADR 0007
         const val MARCADOR_SEM_INFORMACAO = "SEM_INFORMACAO"
 
         private val INSTRUCAO_SISTEMA = """

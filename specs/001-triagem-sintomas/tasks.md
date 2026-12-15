@@ -121,7 +121,7 @@ Regras gerais para todas as tarefas:
   - DTOs da resposta e uma função pura `parseClassificacao(json: String): Classificacao` (urgência por argmax + `legend`; bloqueio por `noul`; `choice` fora das 7 chaves = exceção, conforme data-model.md `Classificacao.sistema`).
   Fazer T012 passar.
 - [X] T017 [P] [US1] Implementar `main/data/EmbeddingClientHttp.kt` (implementa `EmbeddingClient`): POST em `/models/gemini-embedding-2:embedContent`, texto `task: search result | query: {sintoma}`, `output_dimensionality: 768`. Ler `embedding.values`; tamanho diferente de 768 é erro. Ver contracts/apis-externas.md §2.
-- [X] T018 [P] [US1] Implementar `main/data/GeminiClientHttp.kt` (implementa `GeminiClient`): POST em `/models/gemini-3.8-flash:generateContent`.
+- [X] T018 [P] [US1] Implementar `main/data/GeminiClientHttp.kt` (implementa `GeminiClient`): POST em `/models/gemini-3.5-flash-lite:generateContent` (originalmente `gemini-3.8-flash`; trocado pela ADR 0007).
   - `systemInstruction` (research.md R6): responder em português, só com base no trecho, sem conhecimento externo, sem reparo caseiro em freios, direção ou superaquecimento, e `SEM_INFORMACAO` quando a resposta não estiver no trecho;
   - trecho delimitado com sintoma, causas, orientação e fonte do registro;
   - `thinkingLevel: "low"`;

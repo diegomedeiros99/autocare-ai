@@ -32,7 +32,9 @@ Requisição:
 
 Resposta lida: `embedding.values` (array de 768 números). Tamanho diferente de 768 = erro.
 
-## 3. Geração: `POST /models/gemini-3.8-flash:generateContent`
+## 3. Geração: `POST /models/gemini-3.5-flash-lite:generateContent`
+
+Modelo definido na [ADR 0007](../../../docs/decisions/0007-geracao-gemini-3-5-flash-lite.md).
 
 Requisição:
 
@@ -51,6 +53,9 @@ O trecho contém só campos do registro escolhido: sintoma, causas, orientação
 
 ## Erros e timeouts
 
-- OkHttp com timeout de chamada de 20 s por requisição.
+- OkHttp com prazo de 15 s por tentativa (`callTimeout` = `readTimeout`).
+- Novas tentativas (no máximo 3, esperas de 1, 2 e 4 s): só HTTP 503, HTTP 429 de limite por
+  minuto e timeout (este no máximo 1 vez). HTTP 429 de cota diária e outros 4xx/5xx falham na
+  hora. A tela distingue falha de rede, do serviço e de cota diária (ADR 0007).
 - HTTP != 2xx, timeout ou JSON fora do contrato → exceção tratada em `Triagem` (Erro por etapa).
 - A chave nunca é registrada em log.

@@ -19,7 +19,9 @@
     <string name="sem_informacao_base">Não há essa informação na base técnica. Procure uma oficina para avaliar o veículo.</string>
     <string name="selo_camada">Camada: %1$s</string>
     <string name="selo_fonte">Fonte: %1$s</string>
-    <string name="erro_consulta">Não foi possível concluir a consulta. Verifique a conexão e tente de novo.</string>
+    <string name="erro_conexao">Não foi possível concluir a consulta. Verifique a conexão e tente de novo.</string>
+    <string name="erro_servico">O serviço de consulta está temporariamente indisponível. Tente de novo em instantes.</string>
+    <string name="erro_cota_diaria">O limite diário de consultas do serviço foi atingido. Tente de novo amanhã.</string>
     <string name="tentar_de_novo">Tentar de novo</string>
 
     <!-- US2: alerta vermelho (sem instrução de reparo) -->

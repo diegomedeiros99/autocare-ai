@@ -103,6 +103,45 @@ class TriagemTest {
         assertEquals(1, gemini.chamadas)
     }
 
+    @Test
+    fun `Erro guarda a excecao original para diagnostico`() = runTest {
+        val falha = IllegalStateException("JSON fora do contrato")
+        decisions.erro = falha
+
+        val r = triagem().consultar(consulta) as ResultadoTriagem.Erro
+
+        assertSame(falha, r.causa)
+        assertEquals(TipoFalha.SERVICO, r.tipoFalha)
+    }
+
+    @Test
+    fun `erro HTTP do servico e classificado como SERVICO`() = runTest {
+        gemini.erro = FalhaHttp(503, "models/x:generateContent")
+
+        val r = triagem().consultar(consulta) as ResultadoTriagem.Erro
+
+        assertEquals(Etapa.GERACAO, r.etapa)
+        assertEquals(TipoFalha.SERVICO, r.tipoFalha)
+    }
+
+    @Test
+    fun `429 de cota diaria e classificado como COTA_DIARIA`() = runTest {
+        gemini.erro = FalhaHttp(429, "models/x:generateContent", cotaDiaria = true)
+
+        val r = triagem().consultar(consulta) as ResultadoTriagem.Erro
+
+        assertEquals(TipoFalha.COTA_DIARIA, r.tipoFalha)
+    }
+
+    @Test
+    fun `falha de conexao e classificada como REDE`() = runTest {
+        embedding.erro = IOException("Unable to resolve host")
+
+        val r = triagem().consultar(consulta) as ResultadoTriagem.Erro
+
+        assertEquals(TipoFalha.REDE, r.tipoFalha)
+    }
+
     // ---- US2: alerta vermelho ----
 
     @Test

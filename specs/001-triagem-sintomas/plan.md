@@ -15,7 +15,7 @@ classe de domínio `Triagem` executa o fluxo da spec, nesta ordem:
 3. Calcula os sinais de alerta e aviso no `ActionMap`.
 4. Vetoriza o sintoma com o `gemini-embedding-2` e busca por cosseno na base local
    (`Retriever`), com limiar mínimo calibrado e troca pela variante mais específica do grupo.
-5. Gera a resposta ancorada no trecho com o `gemini-3.8-flash`. Com alerta vermelho não há
+5. Gera a resposta ancorada no trecho com o `gemini-3.5-flash-lite` (ADR 0007). Com alerta vermelho não há
    geração: o app mostra a orientação curada do registro.
 
 Os clientes ficam atrás de interfaces do domínio, com implementações OkHttp em `data/` e fakes
@@ -49,7 +49,8 @@ vermelho; resposta só a partir do trecho; online obrigatório.
 
 APIs confirmadas via Context7 em 2026-12-14 (detalhes em [research.md](research.md) R1 e R2):
 
-- Geração: `gemini-3.8-flash`, endpoint `v1beta/models/gemini-3.8-flash:generateContent`.
+- Geração: `gemini-3.5-flash-lite`, endpoint `v1beta/models/gemini-3.5-flash-lite:generateContent`
+  (trocado em 2026-12-15, ADR 0007).
 - Embeddings: endpoint `v1beta/models/gemini-embedding-2:embedContent`, com
   `output_dimensionality: 768`. O vetor volta em `embedding.values`.
 

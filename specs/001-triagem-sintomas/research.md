@@ -8,14 +8,22 @@ documentação oficial em ai.google.dev, consultada em 2026-12-14) e via MCP Sti
 
 ## R1. Modelo Gemini Flash para geração de texto
 
-- **Decision**: `gemini-3.8-flash`, endpoint
-  `POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent`,
+- **Decision** (revista em 2026-12-15, [ADR 0007](../../docs/decisions/0007-geracao-gemini-3-5-flash-lite.md)):
+  `gemini-3.5-flash-lite`, endpoint
+  `POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent`,
   header `x-goog-api-key`. Usar `systemInstruction` para as regras de ancoragem e
-  `generationConfig.thinkingConfig.thinkingLevel = "low"` para reduzir latência (SC-004).
-- **Rationale**: é o modelo Flash usado em todos os exemplos atuais de `generateContent` da
-  documentação (páginas get-started, text-generation, thinking e "what's new Gemini 3.8").
-- **Alternatives considered**: nomes de Flash anteriores (família 2.x/3.x): substituídos na
-  documentação; não usar. O nome fica numa constante única em `data/` para troca fácil.
+  `generationConfig.thinkingConfig.thinkingLevel = "low"` (aceito pelo modelo; o padrão dele é
+  `minimal`).
+- **Rationale**: a tarefa é curta e ancorada num trecho, sem raciocínio profundo, o caso de uso
+  que a documentação indica para o Flash-Lite ("low-cost, high-volume tasks"). ID confirmado via
+  Context7 nas páginas oficiais "Gemini 3.5 Flash-Lite" (versão estável `gemini-3.5-flash-lite`,
+  GA em 21/07/2026) e "Thinking" (níveis `minimal`, `low`, `medium`, `high`).
+- **Histórico**: a decisão inicial (2026-12-14) era o `gemini-3.8-flash`. No teste no emulador
+  ele devolveu HTTP 503 (alta demanda) e esgotou a cota gratuita de 20 requisições por dia
+  (HTTP 429). Na conta do usuário, o 3.5 Flash-Lite tem 15 RPM e 500 RPD.
+- **Alternatives considered**: `gemini-3.8-flash` (acima); `gemini-3.1-flash-lite` (alternativa
+  indicada pelo usuário caso o 3.5 não estivesse disponível; não foi necessária). Sem fallback
+  automático entre modelos. O nome fica numa constante única em `data/` para troca fácil.
 
 ## R2. Endpoint REST de embeddings
 

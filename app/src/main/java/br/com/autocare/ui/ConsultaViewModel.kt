@@ -1,6 +1,9 @@
 package br.com.autocare.ui
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
+import br.com.autocare.BuildConfig
+import br.com.autocare.data.mascararChave
 import androidx.lifecycle.viewModelScope
 import br.com.autocare.domain.Consulta
 import br.com.autocare.domain.Modelo
@@ -55,7 +58,19 @@ class ConsultaViewModel(private val triagem: Triagem) : ViewModel() {
         _estado.update { it.copy(carregando = true, resultado = null) }
         viewModelScope.launch {
             val resultado = triagem.consultar(consulta)
+            if (resultado is ResultadoTriagem.Erro) registrarErro(resultado)
             _estado.update { it.copy(carregando = false, resultado = resultado) }
         }
+    }
+
+    /** Diagnóstico em debug: etapa e causa (o detalhe HTTP sai em GeminiHttp, tag AutoCare/HTTP). */
+    private fun registrarErro(erro: ResultadoTriagem.Erro) {
+        if (!BuildConfig.DEBUG) return
+        val causa = erro.causa?.let { "${it::class.java.simpleName}: ${it.message}" } ?: "sem causa"
+        Log.w(TAG, mascararChave("Erro na etapa ${erro.etapa}: $causa", BuildConfig.GEMINI_API_KEY))
+    }
+
+    private companion object {
+        const val TAG = "AutoCare/Triagem"
     }
 }
