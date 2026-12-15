@@ -1,0 +1,51 @@
+{
+  "answers": {
+    "bloqueio_oficina": {
+      "confidence": 0.975618338080129,
+      "noul": 0.975618338080129,
+      "type": "noul"
+    },
+    "urgencia": {
+      "confidence": 0.5654558894400373,
+      "legend": {
+        "0": "Baixa",
+        "1": "Média",
+        "2": "Alta",
+        "3": "Crítica"
+      },
+      "probabilities": {
+        "1": 0.04172908972623977,
+        "0": 0.004348515392628852,
+        "3": 0.5654558894400373,
+        "2": 0.3884665054410942
+      },
+      "score": 2.51502976892854,
+      "type": "score"
+    },
+    "sistema": {
+      "choice": "freios",
+      "confidence": 0.9993021280295865,
+      "probabilities": {
+        "direcao_suspensao": 0.00023735381668536041,
+        "eletrica_bateria": 0.00009644532692833468,
+        "lubrificacao": 0.00006700684436708684,
+        "arrefecimento": 0.00007313784043648588,
+        "fora_de_escopo": 0.00007927794554833751,
+        "freios": 0.9993021280295865,
+        "motor_ignicao": 0.00014465019644777823
+      },
+      "type": "choice"
+    }
+  },
+  "usage": {
+    "input_tokens_by_modality": [
+      {
+        "modality": "text",
+        "tokens": 362
+      }
+    ],
+    "total_input_tokens": 362,
+    "total_output_tokens": 0,
+    "total_tokens": 362
+  }
+}

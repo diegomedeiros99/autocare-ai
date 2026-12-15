@@ -41,9 +41,10 @@ Regras gerais para todas as tarefas:
 
 **Purpose**: dependências e insumos de teste.
 
-- [ ] T001 Confirmar via Context7 as versões estáveis atuais de OkHttp, kotlinx-serialization-json, kotlinx-coroutines-test e lifecycle-viewmodel-compose, e adicioná-las a `gradle/libs.versions.toml`: bibliotecas `okhttp`, `okhttp-mockwebserver`, `kotlinx-serialization-json`, `kotlinx-coroutines-test`, `androidx-lifecycle-viewmodel-compose` (versão `lifecycleRuntimeKtx`) e plugin `kotlin-serialization` (`org.jetbrains.kotlin.plugin.serialization`, versão `kotlin`). Ver research.md R9.
-- [ ] T002 Aplicar em `app/build.gradle.kts` o plugin `kotlin-serialization` e as dependências de T001 (`implementation`: okhttp, kotlinx-serialization-json, lifecycle-viewmodel-compose; `testImplementation`: kotlinx-coroutines-test, okhttp-mockwebserver). Também em `build.gradle.kts` da raiz (`apply false`), se o plugin for declarado lá. Seguir a regra do hook acima. Rodar `./gradlew :app:assembleDebug`.
-- [ ] T003 [P] Copiar `docs/exemplos/decisions_resposta.json` para `app/src/test/resources/decisions_resposta.json` (insumo do teste do parser).
+- [X] T001 Confirmar via Context7 as versões estáveis atuais de OkHttp, kotlinx-serialization-json, kotlinx-coroutines-test e lifecycle-viewmodel-compose, e adicioná-las a `gradle/libs.versions.toml`: bibliotecas `okhttp`, `okhttp-mockwebserver`, `kotlinx-serialization-json`, `kotlinx-coroutines-test`, `androidx-lifecycle-viewmodel-compose` (versão `lifecycleRuntimeKtx`) e plugin `kotlin-serialization` (`org.jetbrains.kotlin.plugin.serialization`, versão `kotlin`). Ver research.md R9.
+  - Feito em 2026-12-14: OkHttp 5.5.1; `okhttp-mockwebserver` aponta para `com.squareup.okhttp3:mockwebserver3` 5.5.1 (a coordenada `mockwebserver` é obsoleta e depende de JUnit 4); kotlinx-serialization-json 1.13.0; kotlinx-coroutines-test 1.11.0. Kotlin subiu de 2.2.10 para 2.4.10 (decisão do usuário), porque a serialization 1.13.0 é documentada com 2.4.10.
+- [X] T002 Aplicar em `app/build.gradle.kts` o plugin `kotlin-serialization` e as dependências de T001 (`implementation`: okhttp, kotlinx-serialization-json, lifecycle-viewmodel-compose; `testImplementation`: kotlinx-coroutines-test, okhttp-mockwebserver). Também em `build.gradle.kts` da raiz (`apply false`), se o plugin for declarado lá. Seguir a regra do hook acima. Rodar `./gradlew :app:assembleDebug`.
+- [X] T003 [P] Copiar `docs/exemplos/decisions_resposta.json` para `app/src/test/resources/decisions_resposta.json` (insumo do teste do parser).
 
 ---
 
