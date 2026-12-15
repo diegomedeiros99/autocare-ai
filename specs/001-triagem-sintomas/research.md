@@ -111,6 +111,16 @@ documentação oficial em ai.google.dev, consultada em 2026-12-14) e via MCP Sti
     OUTRO/sem uso severo o escolhido volta a ser lubrificacao-02.
   - Constante em `app/src/main/java/br/com/autocare/domain/LimiarSimilaridade.kt`.
 
+- **Limitação conhecida (2026-12-15)**: a calibração não incluiu frases vagas. O caso
+  "barulho estranho" (Outro, sem uso severo) foi classificado `fora_de_escopo` 0,4886 (seguiu o
+  fluxo), com `noul` 0,4255, e recuperou freios-01 com similaridade **0,7407**, só 0,0007 acima
+  do limiar. Como freios-01 é `critico`, o alerta vermelho disparou pela tag do registro. O
+  resultado é seguro (encaminha à oficina, Princípio I), mas a correspondência é fraca. Decisão
+  do usuário: manter a regra e o limiar 0,74, ajustar só a exibição (spec FR-014a e FR-014b).
+- **Trabalho futuro**: acrescentar ao `scripts/calibrar_similaridade.py` um grupo de frases
+  vagas (ex.: "barulho estranho", "o carro está esquisito", "fazendo um som diferente"), medir
+  onde caem em relação ao limiar e decidir se o limiar ou o tratamento desses casos muda.
+
 ## R5. Conteúdo da resposta com alerta vermelho (FR-012)
 
 - **Decision**: com alerta vermelho ativo, o app **não chama** o Gemini Flash. A resposta exibida

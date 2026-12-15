@@ -11,6 +11,8 @@ class Triagem(
     private val embedding: EmbeddingClient,
     private val gemini: GeminiClient,
     private val retriever: Retriever,
+    /** Diagnóstico: recebe só valores de decisão e similaridade (nunca chave nem sintoma). */
+    private val registrar: (String) -> Unit = {},
 ) {
     suspend fun consultar(consulta: Consulta): ResultadoTriagem {
         val sintoma = consulta.sintoma.trim()
@@ -28,6 +30,15 @@ class Triagem(
         // 3. Sinais da classificação: alerta (FR-006, FR-010a) e aviso amarelo (US4).
         val avisoAmarelo = false
         val alertaClassificacao = ActionMap.alertaPorClassificacao(classificacao)
+        registrar(
+            "classificacao sistema=${classificacao.sistema} " +
+                "confianca=${fmt(classificacao.confiancaSistema)} " +
+                "noul=${fmt(classificacao.bloqueioOficina)} " +
+                "urgencia=${classificacao.urgencia.nome}/${fmt(classificacao.urgencia.probabilidade)} " +
+                "sinalNoul=${classificacao.bloqueioOficina >= LIMIAR_BLOQUEIO} " +
+                "sinalSistemaCritico=${classificacao.sistema in SISTEMAS_CRITICOS &&
+                    classificacao.confiancaSistema >= LIMIAR_SISTEMA_CRITICO}"
+        )
 
         // 4. Busca na base.
         val recuperacao = etapa({
@@ -38,12 +49,20 @@ class Triagem(
             retriever.recuperar(
                 embedding.vetorizarConsulta(sintoma), consulta.modelo, consulta.usoSevero,
             )
-        } ?: return ResultadoTriagem.SemInformacao(classificacao, alertaClassificacao, avisoAmarelo)
+        } ?: run {
+            registrar("recuperacao sem correspondencia (abaixo do limiar)")
+            return ResultadoTriagem.SemInformacao(classificacao, alertaClassificacao, avisoAmarelo)
+        }
 
         val registro = recuperacao.escolhido
 
         // 5. Alerta final com o registro escolhido (FR-010).
         val alertaVermelho = ActionMap.alertaVermelho(classificacao, registro)
+        registrar(
+            "recuperacao melhor=${recuperacao.melhor.id} similaridade=${fmt(recuperacao.similaridade)} " +
+                "escolhido=${registro.id} camada=${registro.camada} " +
+                "sinalRegistroCritico=${registro.critico} alertaVermelho=$alertaVermelho"
+        )
 
         // 6. Resposta: com alerta, orientação curada sem geração (research.md R5).
         val resposta = if (alertaVermelho) {
@@ -78,6 +97,8 @@ class Triagem(
         } catch (e: Exception) {
             emFalha(e)
         }
+
+    private fun fmt(v: Double) = "%.4f".format(java.util.Locale.ROOT, v)
 
     /** Só sem conexão ou timeout é falha de rede; erro HTTP ou conteúdo fora do contrato é do serviço. */
     private fun tipoFalha(e: Exception): TipoFalha = when {

@@ -44,5 +44,5 @@
     <string name="sistema_motor_ignicao">Motor e ignição</string>
     <string name="sistema_direcao_suspensao">Direção e suspensão</string>
     <string name="sistema_eletrica_bateria">Elétrica e bateria</string>
-    <string name="sistema_fora_de_escopo">Fora de escopo</string>
+    <string name="sistema_nao_identificado">Sistema não identificado</string>
 </resources>

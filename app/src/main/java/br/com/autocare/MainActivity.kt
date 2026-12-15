@@ -1,6 +1,7 @@
 package br.com.autocare
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -36,6 +37,7 @@ class MainActivity : ComponentActivity() {
                         embedding = EmbeddingClientHttp(http),
                         gemini = GeminiClientHttp(http),
                         retriever = Retriever(base, LIMIAR_SIMILARIDADE),
+                        registrar = { if (BuildConfig.DEBUG) Log.d("AutoCare/Decisao", it) },
                     )
                 )
             }

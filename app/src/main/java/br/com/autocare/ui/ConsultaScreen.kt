@@ -250,26 +250,30 @@ private fun CardResultado(
     conteudo: @Composable () -> Unit,
 ) {
     CardBorda {
-        // 7a
+        // 7a: fora_de_escopo que seguiu o fluxo vira "Sistema não identificado" (FR-014b)
         Etiqueta(
-            stringResource(
-                R.string.sistema_confianca,
-                stringResource(nomeSistema(classificacao.sistema)),
-                percentual(classificacao.confiancaSistema),
-            )
+            if (Apresentacao.sistemaIdentificado(classificacao)) {
+                stringResource(
+                    R.string.sistema_confianca,
+                    stringResource(nomeSistema(classificacao.sistema)),
+                    percentual(classificacao.confiancaSistema),
+                )
+            } else {
+                stringResource(R.string.sistema_nao_identificado)
+            }
         )
-        // 7b
-        FaixaUrgencia(classificacao, alerta)
+        // 7b: com alerta vermelho a faixa não aparece (FR-014a)
+        if (Apresentacao.mostraFaixaUrgencia(alerta)) FaixaUrgencia(classificacao)
         // 7c, 7e
         conteudo()
     }
 }
 
 @Composable
-private fun FaixaUrgencia(classificacao: Classificacao, alerta: Boolean) {
+private fun FaixaUrgencia(classificacao: Classificacao) {
     Surface(
-        color = if (alerta) AlertaContainer else MaterialTheme.colorScheme.surfaceVariant,
-        contentColor = if (alerta) AlertaTexto else MaterialTheme.colorScheme.onSurface,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        contentColor = MaterialTheme.colorScheme.onSurface,
         shape = RoundedCornerShape(8.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -395,7 +399,7 @@ private fun nomeSistema(chave: String): Int = when (chave) {
     "motor_ignicao" -> R.string.sistema_motor_ignicao
     "direcao_suspensao" -> R.string.sistema_direcao_suspensao
     "eletrica_bateria" -> R.string.sistema_eletrica_bateria
-    else -> R.string.sistema_fora_de_escopo
+    else -> R.string.sistema_nao_identificado
 }
 
 @StringRes

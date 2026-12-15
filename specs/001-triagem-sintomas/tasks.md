@@ -182,7 +182,7 @@ Regras gerais para todas as tarefas:
 - [X] T031 [P] [US2] Adicionar a `app/src/main/res/values/strings.xml` o texto fixo do alerta (encaminhamento à oficina, sem instrução de reparo) e o rótulo "Possíveis causas".
 - [X] T032 [US2] Em `main/ui/ConsultaScreen.kt`:
   - bloco 2: alerta vermelho no topo, com `ic_emergency` e cores de alerta;
-  - faixa de urgência (7b) com fundo vermelho claro quando houver alerta;
+  - faixa de urgência (7b) com fundo vermelho claro quando houver alerta (substituído em 2026-12-15 pela FR-014a: com alerta, a faixa não aparece);
   - resposta `Seguranca` mostrando orientação + causas + selo;
   - `SemInformacao` com alerta: bloco 2 + mensagem de "não há informação" com sugestão de oficina.
   O vermelho só aparece nesses elementos.

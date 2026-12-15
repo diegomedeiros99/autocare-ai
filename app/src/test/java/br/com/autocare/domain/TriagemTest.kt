@@ -237,6 +237,24 @@ class TriagemTest {
         assertEquals(1, gemini.chamadas)
     }
 
+    // ---- Diagnóstico ----
+
+    @Test
+    fun `log de diagnostico traz sinais e similaridade, sem o sintoma`() = runTest {
+        val logs = mutableListOf<String>()
+        decisions.resposta = classificacaoTeste(sistema = "motor_ignicao", confianca = 0.9, noul = 0.2)
+
+        Triagem(decisions, embedding, gemini, Retriever(listOf(registro), 0.74), logs::add)
+            .consultar(consulta)
+
+        val tudo = logs.joinToString("\n")
+        assertTrue(tudo.contains("noul=0.2000"))
+        assertTrue(tudo.contains("sinalNoul=false"))
+        assertTrue(tudo.contains("melhor=motor-01 similaridade=1.0000"))
+        assertTrue(tudo.contains("sinalRegistroCritico=false"))
+        assertFalse(tudo.contains("motor falhando"))
+    }
+
     @Test
     fun `sintoma vai aparado para o Decisions`() = runTest {
         var recebido = ""

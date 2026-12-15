@@ -240,6 +240,12 @@ e conferir qual registro e qual selo aparecem.
 - **FR-014**: A tela MUST mostrar: sistema com a confiança em porcentagem; urgência como o nível
   mais provável (nome do nível) com a sua probabilidade; alertas ativos; resposta; selo da camada
   (Específica, Perfil ou Genérica) com a fonte do registro usado.
+- **FR-014a**: Com alerta vermelho ativo, a tela MUST NOT mostrar a faixa de urgência: o alerta é
+  a orientação principal, e um nível baixo ao lado dele confunde (decisão de 2026-12-15, caso
+  "barulho estranho").
+- **FR-014b**: Quando o sistema classificado for `fora_de_escopo` e a consulta continuar
+  (confiança < 0,6, FR-005 e FR-007), a tela MUST mostrar "Sistema não identificado" no lugar do
+  nome do sistema com a porcentagem.
 - **FR-015**: No encerramento por fora de escopo, a tela MUST mostrar só a mensagem de fora do
   domínio (sem urgência, alertas, selo nem resposta gerada).
 - **FR-016**: O app MUST mostrar um indicador de carregamento enquanto a consulta está em
