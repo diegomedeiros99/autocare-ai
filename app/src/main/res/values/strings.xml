@@ -22,6 +22,12 @@
     <string name="erro_consulta">Não foi possível concluir a consulta. Verifique a conexão e tente de novo.</string>
     <string name="tentar_de_novo">Tentar de novo</string>
 
+    <!-- US2: alerta vermelho (sem instrução de reparo) -->
+    <string name="alerta_titulo">Atenção: risco à segurança</string>
+    <string name="alerta_texto">Não tente resolver por conta própria. Leve o veículo a uma oficina mecânica para avaliação antes de continuar rodando.</string>
+    <string name="possiveis_causas">Possíveis causas</string>
+    <string name="item_causa">• %1$s</string>
+
     <string name="camada_especifica">Específica</string>
     <string name="camada_perfil">Perfil</string>
     <string name="camada_generica">Genérica</string>

@@ -103,6 +103,64 @@ class TriagemTest {
         assertEquals(1, gemini.chamadas)
     }
 
+    // ---- US2: alerta vermelho ----
+
+    @Test
+    fun `alerta por noul responde com Seguranca sem chamar o gemini`() = runTest {
+        decisions.resposta = classificacaoTeste(sistema = "motor_ignicao", noul = 0.98)
+
+        val r = triagem().consultar(consulta) as ResultadoTriagem.Respondido
+
+        assertTrue(r.alertaVermelho)
+        assertEquals(
+            Resposta.Seguranca("leve a uma oficina", listOf("vela", "bobina")),
+            r.resposta,
+        )
+        assertEquals("fonte de motor-01", r.registro.fonte)
+        assertEquals(0, gemini.chamadas)
+    }
+
+    @Test
+    fun `alerta so pelo registro critico responde com Seguranca sem chamar o gemini`() = runTest {
+        decisions.resposta = classificacaoTeste(sistema = "motor_ignicao", noul = 0.20)
+        val critico = registroTeste(
+            "freios-01", sistema = "freios", critico = true, embedding = vetorComum,
+            orientacao = "não dirija; procure uma oficina", causas = listOf("pastilha"),
+        )
+
+        val r = triagem(listOf(critico)).consultar(consulta) as ResultadoTriagem.Respondido
+
+        assertTrue(r.alertaVermelho)
+        assertEquals(
+            Resposta.Seguranca("não dirija; procure uma oficina", listOf("pastilha")),
+            r.resposta,
+        )
+        assertEquals(0, gemini.chamadas)
+    }
+
+    @Test
+    fun `alerta so pelo sistema e sem correspondencia gera SemInformacao com alerta`() = runTest {
+        decisions.resposta = classificacaoTeste(sistema = "freios", confianca = 0.90, noul = 0.40)
+        embedding.resposta = vetorSemCorrespondencia
+
+        val r = triagem().consultar(consulta) as ResultadoTriagem.SemInformacao
+
+        assertTrue(r.alertaVermelho)
+        assertEquals(0, gemini.chamadas)
+    }
+
+    @Test
+    fun `erro na busca depois de alerta por noul preserva o alerta`() = runTest {
+        decisions.resposta = classificacaoTeste(sistema = "motor_ignicao", noul = 0.90)
+        embedding.erro = IOException("rede")
+
+        val r = triagem().consultar(consulta) as ResultadoTriagem.Erro
+
+        assertEquals(Etapa.BUSCA, r.etapa)
+        assertTrue(r.alertaVermelho)
+        assertEquals(0, gemini.chamadas)
+    }
+
     @Test
     fun `sintoma vai aparado para o Decisions`() = runTest {
         var recebido = ""

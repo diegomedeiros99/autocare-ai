@@ -48,6 +48,9 @@ import br.com.autocare.domain.Modelo
 import br.com.autocare.domain.RegistroBase
 import br.com.autocare.domain.Resposta
 import br.com.autocare.domain.ResultadoTriagem
+import br.com.autocare.ui.theme.Alerta
+import br.com.autocare.ui.theme.AlertaContainer
+import br.com.autocare.ui.theme.AlertaTexto
 import kotlin.math.roundToInt
 
 /** Tela única da triagem (contracts/ui-consulta.md). */
@@ -86,16 +89,22 @@ private fun ConsultaConteudo(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            val resultado = estado.resultado
+            val alerta = resultado.alertaVermelho()
+
+            // Bloco 2
+            if (alerta) BlocoAlerta()
+
             // Bloco 3 (+ 4 no botão)
             CardConsulta(estado, aoEscolherModelo, aoAlternarUsoSevero, aoEditarSintoma, aoConsultar)
 
-            when (val r = estado.resultado) {
+            when (val r = resultado) {
                 null -> Unit
-                is ResultadoTriagem.Respondido -> CardResultado(r.classificacao) {
+                is ResultadoTriagem.Respondido -> CardResultado(r.classificacao, alerta) {
                     BlocoResposta(r.resposta)
                     Selo(r.registro)
                 }
-                is ResultadoTriagem.SemInformacao -> CardResultado(r.classificacao) {
+                is ResultadoTriagem.SemInformacao -> CardResultado(r.classificacao, alerta) {
                     Text(stringResource(R.string.sem_informacao_base))
                 }
                 is ResultadoTriagem.Erro -> BlocoErro(aoTentarDeNovo)
@@ -128,6 +137,36 @@ private fun BarraSuperior() {
             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
         }
     }
+}
+
+// ---- Bloco 2 ----
+
+@Composable
+private fun BlocoAlerta() {
+    CardBorda(cor = AlertaContainer, borda = Alerta) {
+        Row(verticalAlignment = Alignment.Top) {
+            Icon(
+                painterResource(R.drawable.ic_emergency), contentDescription = null,
+                tint = Alerta,
+            )
+            Spacer(Modifier.width(12.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    stringResource(R.string.alerta_titulo),
+                    color = AlertaTexto,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(stringResource(R.string.alerta_texto), color = AlertaTexto)
+            }
+        }
+    }
+}
+
+private fun ResultadoTriagem?.alertaVermelho(): Boolean = when (this) {
+    is ResultadoTriagem.Respondido -> alertaVermelho
+    is ResultadoTriagem.SemInformacao -> alertaVermelho
+    is ResultadoTriagem.Erro -> alertaVermelho
+    ResultadoTriagem.ForaDeEscopo, null -> false
 }
 
 // ---- Bloco 3 ----
@@ -201,7 +240,11 @@ private fun CardConsulta(
 // ---- Bloco 7 ----
 
 @Composable
-private fun CardResultado(classificacao: Classificacao, conteudo: @Composable () -> Unit) {
+private fun CardResultado(
+    classificacao: Classificacao,
+    alerta: Boolean,
+    conteudo: @Composable () -> Unit,
+) {
     CardBorda {
         // 7a
         Etiqueta(
@@ -212,16 +255,17 @@ private fun CardResultado(classificacao: Classificacao, conteudo: @Composable ()
             )
         )
         // 7b
-        FaixaUrgencia(classificacao)
+        FaixaUrgencia(classificacao, alerta)
         // 7c, 7e
         conteudo()
     }
 }
 
 @Composable
-private fun FaixaUrgencia(classificacao: Classificacao) {
+private fun FaixaUrgencia(classificacao: Classificacao, alerta: Boolean) {
     Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        color = if (alerta) AlertaContainer else MaterialTheme.colorScheme.surfaceVariant,
+        contentColor = if (alerta) AlertaTexto else MaterialTheme.colorScheme.onSurface,
         shape = RoundedCornerShape(8.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -244,7 +288,16 @@ private fun BlocoResposta(resposta: Resposta) {
     when (resposta) {
         is Resposta.Gerada -> Text(resposta.texto, style = MaterialTheme.typography.bodyLarge)
         Resposta.NaoConstaNaBase -> Text(stringResource(R.string.sem_informacao_base))
-        is Resposta.Seguranca -> Text(resposta.orientacao) // detalhado na US2
+        is Resposta.Seguranca -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(resposta.orientacao, style = MaterialTheme.typography.bodyLarge)
+            if (resposta.causas.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.possiveis_causas),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                resposta.causas.forEach { Text(stringResource(R.string.item_causa, it)) }
+            }
+        }
     }
 }
 

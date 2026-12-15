@@ -160,7 +160,7 @@ Regras gerais para todas as tarefas:
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T027 [P] [US2] Escrever `test/domain/ActionMapTest.kt` (parte de alerta), usando data-model.md `Classificacao.bloqueioOficina`, `Classificacao.sistema`, `Classificacao.confiancaSistema` e `RegistroBase.critico`. Nos casos de `noul`, usar sistema não crítico (ex.: `motor_ignicao`):
+- [X] T027 [P] [US2] Escrever `test/domain/ActionMapTest.kt` (parte de alerta), usando data-model.md `Classificacao.bloqueioOficina`, `Classificacao.sistema`, `Classificacao.confiancaSistema` e `RegistroBase.critico`. Nos casos de `noul`, usar sistema não crítico (ex.: `motor_ignicao`):
   - `noul` 0,98 → alerta;
   - `noul` 0,50 → alerta (limite inclusivo);
   - `noul` 0,12 com `confidence` 0,88 → sem alerta;
@@ -169,7 +169,7 @@ Regras gerais para todas as tarefas:
   - `freios` 0,90 + `noul` 0,20 + registro nulo → alerta (sinal do sistema);
   - `arrefecimento` 0,60 → alerta; `direcao_suspensao` 0,59 + registro não crítico → sem alerta;
   - `eletrica_bateria` 0,95 + `noul` 0,10 + registro não crítico → sem alerta.
-- [ ] T028 [P] [US2] Acrescentar a `test/domain/TriagemTest.kt` os casos de alerta:
+- [X] T028 [P] [US2] Acrescentar a `test/domain/TriagemTest.kt` os casos de alerta:
   - alerta por `noul` → `Respondido(alertaVermelho = true)` com `Resposta.Seguranca` contendo a `orientacao` e as `causas` do escolhido, e `FakeGemini` com 0 chamadas;
   - alerta só pelo registro crítico → mesmo resultado;
   - alerta só pelo sistema (`freios` 0,90, `noul` 0,40) e Retriever sem correspondência → `SemInformacao(alertaVermelho = true)` e `FakeGemini` com 0 chamadas;
@@ -177,16 +177,16 @@ Regras gerais para todas as tarefas:
 
 ### Implementation for User Story 2
 
-- [ ] T029 [US2] Implementar `ActionMap.alertaPorClassificacao` e `ActionMap.alertaVermelho` em `main/domain/ActionMap.kt`, conforme data-model.md "Regras (ActionMap)": `noul >= LIMIAR_BLOQUEIO || (Classificacao.sistema in SISTEMAS_CRITICOS && Classificacao.confiancaSistema >= LIMIAR_SISTEMA_CRITICO)`, OU `registro?.critico == true`. Nunca usar o `confidence` de `bloqueio_oficina`. Fazer T027 passar.
-- [ ] T030 [US2] Integrar o alerta em `main/domain/Triagem.kt`: sinal da classificação calculado logo após o Decisions; sinal final após a recuperação; com alerta → `Resposta.Seguranca` sem chamar `gemini`; preservar o sinal em `Erro` e `SemInformacao`. Fazer T028 passar.
-- [ ] T031 [P] [US2] Adicionar a `app/src/main/res/values/strings.xml` o texto fixo do alerta (encaminhamento à oficina, sem instrução de reparo) e o rótulo "Possíveis causas".
-- [ ] T032 [US2] Em `main/ui/ConsultaScreen.kt`:
+- [X] T029 [US2] Implementar `ActionMap.alertaPorClassificacao` e `ActionMap.alertaVermelho` em `main/domain/ActionMap.kt`, conforme data-model.md "Regras (ActionMap)": `noul >= LIMIAR_BLOQUEIO || (Classificacao.sistema in SISTEMAS_CRITICOS && Classificacao.confiancaSistema >= LIMIAR_SISTEMA_CRITICO)`, OU `registro?.critico == true`. Nunca usar o `confidence` de `bloqueio_oficina`. Fazer T027 passar.
+- [X] T030 [US2] Integrar o alerta em `main/domain/Triagem.kt`: sinal da classificação calculado logo após o Decisions; sinal final após a recuperação; com alerta → `Resposta.Seguranca` sem chamar `gemini`; preservar o sinal em `Erro` e `SemInformacao`. Fazer T028 passar.
+- [X] T031 [P] [US2] Adicionar a `app/src/main/res/values/strings.xml` o texto fixo do alerta (encaminhamento à oficina, sem instrução de reparo) e o rótulo "Possíveis causas".
+- [X] T032 [US2] Em `main/ui/ConsultaScreen.kt`:
   - bloco 2: alerta vermelho no topo, com `ic_emergency` e cores de alerta;
   - faixa de urgência (7b) com fundo vermelho claro quando houver alerta;
   - resposta `Seguranca` mostrando orientação + causas + selo;
   - `SemInformacao` com alerta: bloco 2 + mensagem de "não há informação" com sugestão de oficina.
   O vermelho só aparece nesses elementos.
-- [ ] T033 [US2] Rodar `./gradlew testDebugUnitTest`.
+- [X] T033 [US2] Rodar `./gradlew testDebugUnitTest`.
 
 **Checkpoint**: Princípio I garantido e coberto por teste.
 

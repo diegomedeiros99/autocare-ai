@@ -22,9 +22,9 @@ class Triagem(
 
         // 2. Fora de escopo (US3) entra aqui.
 
-        // 3. Sinais da classificação: alerta (US2) e aviso amarelo (US4).
+        // 3. Sinais da classificação: alerta (FR-006, FR-010a) e aviso amarelo (US4).
         val avisoAmarelo = false
-        val alertaClassificacao = false
+        val alertaClassificacao = ActionMap.alertaPorClassificacao(classificacao)
 
         // 4. Busca na base.
         val recuperacao = etapa({
@@ -39,14 +39,18 @@ class Triagem(
 
         val registro = recuperacao.escolhido
 
-        // 5. Alerta final com o registro escolhido (US2).
-        val alertaVermelho = alertaClassificacao
+        // 5. Alerta final com o registro escolhido (FR-010).
+        val alertaVermelho = ActionMap.alertaVermelho(classificacao, registro)
 
-        // 6. Resposta.
-        val resposta = etapa({
-            return ResultadoTriagem.Erro(Etapa.GERACAO, classificacao, alertaVermelho, avisoAmarelo)
-        }) {
-            gemini.responder(sintoma, registro)
+        // 6. Resposta: com alerta, orientação curada sem geração (research.md R5).
+        val resposta = if (alertaVermelho) {
+            Resposta.Seguranca(registro.orientacao, registro.causas)
+        } else {
+            etapa({
+                return ResultadoTriagem.Erro(Etapa.GERACAO, classificacao, alertaVermelho, avisoAmarelo)
+            }) {
+                gemini.responder(sintoma, registro)
+            }
         }
 
         // 7. Resultado.
