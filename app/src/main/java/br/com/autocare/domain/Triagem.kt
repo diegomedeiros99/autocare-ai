@@ -27,14 +27,15 @@ class Triagem(
         // 2. Fora de escopo: encerra sem outras chamadas, antes de qualquer alerta (FR-005, SC-003).
         if (ActionMap.encerraForaDeEscopo(classificacao)) return ResultadoTriagem.ForaDeEscopo
 
-        // 3. Sinais da classificação: alerta (FR-006, FR-010a) e aviso amarelo (US4).
-        val avisoAmarelo = false
+        // 3. Sinais da classificação: alerta (FR-006, FR-010a) e aviso amarelo (FR-007).
+        val avisoAmarelo = ActionMap.avisoAmarelo(classificacao)
         val alertaClassificacao = ActionMap.alertaPorClassificacao(classificacao)
         registrar(
             "classificacao sistema=${classificacao.sistema} " +
                 "confianca=${fmt(classificacao.confiancaSistema)} " +
                 "noul=${fmt(classificacao.bloqueioOficina)} " +
                 "urgencia=${classificacao.urgencia.nome}/${fmt(classificacao.urgencia.probabilidade)} " +
+                "avisoAmarelo=$avisoAmarelo " +
                 "sinalNoul=${classificacao.bloqueioOficina >= LIMIAR_BLOQUEIO} " +
                 "sinalSistemaCritico=${classificacao.sistema in SISTEMAS_CRITICOS &&
                     classificacao.confiancaSistema >= LIMIAR_SISTEMA_CRITICO}"

@@ -93,4 +93,21 @@ class ActionMapTest {
     fun `freios 0,95 nao encerra`() {
         assertFalse(ActionMap.encerraForaDeEscopo(classificacaoTeste("freios", 0.95)))
     }
+
+    // ---- Aviso amarelo (US4) ----
+
+    @Test
+    fun `confianca 0,45 gera aviso`() {
+        assertTrue(ActionMap.avisoAmarelo(classificacaoTeste("freios", 0.45)))
+    }
+
+    @Test
+    fun `confianca 0,60 nao gera aviso (limite inclusivo)`() {
+        assertFalse(ActionMap.avisoAmarelo(classificacaoTeste("freios", 0.60)))
+    }
+
+    @Test
+    fun `fora_de_escopo 0,40 gera aviso`() {
+        assertTrue(ActionMap.avisoAmarelo(classificacaoTeste(FORA_DE_ESCOPO, 0.40)))
+    }
 }

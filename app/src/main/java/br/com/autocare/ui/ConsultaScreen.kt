@@ -52,6 +52,9 @@ import br.com.autocare.domain.TipoFalha
 import br.com.autocare.ui.theme.Alerta
 import br.com.autocare.ui.theme.AlertaContainer
 import br.com.autocare.ui.theme.AlertaTexto
+import br.com.autocare.ui.theme.Aviso
+import br.com.autocare.ui.theme.AvisoContainer
+import br.com.autocare.ui.theme.AvisoTexto
 import kotlin.math.roundToInt
 
 /** Tela única da triagem (contracts/ui-consulta.md). */
@@ -98,6 +101,9 @@ private fun ConsultaConteudo(
 
             // Bloco 3 (+ 4 no botão)
             CardConsulta(estado, aoEscolherModelo, aoAlternarUsoSevero, aoEditarSintoma, aoConsultar)
+
+            // Bloco 5: junto com o resultado e, se houver, com o alerta vermelho
+            if (resultado.avisoAmarelo()) BlocoAviso()
 
             when (val r = resultado) {
                 null -> Unit
@@ -170,6 +176,33 @@ private fun ResultadoTriagem?.alertaVermelho(): Boolean = when (this) {
     is ResultadoTriagem.Respondido -> alertaVermelho
     is ResultadoTriagem.SemInformacao -> alertaVermelho
     is ResultadoTriagem.Erro -> alertaVermelho
+    ResultadoTriagem.ForaDeEscopo, null -> false
+}
+
+// ---- Bloco 5 ----
+
+@Composable
+private fun BlocoAviso() {
+    CardBorda(cor = AvisoContainer, borda = Aviso) {
+        Row(verticalAlignment = Alignment.Top) {
+            Icon(painterResource(R.drawable.ic_warning), contentDescription = null, tint = Aviso)
+            Spacer(Modifier.width(12.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    stringResource(R.string.aviso_titulo),
+                    color = AvisoTexto,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(stringResource(R.string.aviso_texto), color = AvisoTexto)
+            }
+        }
+    }
+}
+
+private fun ResultadoTriagem?.avisoAmarelo(): Boolean = when (this) {
+    is ResultadoTriagem.Respondido -> avisoAmarelo
+    is ResultadoTriagem.SemInformacao -> avisoAmarelo
+    is ResultadoTriagem.Erro -> avisoAmarelo
     ResultadoTriagem.ForaDeEscopo, null -> false
 }
 

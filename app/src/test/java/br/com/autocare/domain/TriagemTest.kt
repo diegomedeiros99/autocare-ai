@@ -237,6 +237,74 @@ class TriagemTest {
         assertEquals(1, gemini.chamadas)
     }
 
+    // ---- US4: aviso amarelo ----
+
+    @Test
+    fun `confianca 0,45 gera aviso e segue ate a resposta gerada`() = runTest {
+        decisions.resposta = classificacaoTeste(sistema = "motor_ignicao", confianca = 0.45)
+
+        val r = triagem().consultar(consulta) as ResultadoTriagem.Respondido
+
+        assertTrue(r.avisoAmarelo)
+        assertFalse(r.alertaVermelho)
+        assertEquals(Resposta.Gerada("texto gerado"), r.resposta)
+        assertEquals(1, gemini.chamadas)
+    }
+
+    @Test
+    fun `confianca 0,45 com noul 0,90 gera aviso e alerta juntos`() = runTest {
+        decisions.resposta =
+            classificacaoTeste(sistema = "motor_ignicao", confianca = 0.45, noul = 0.90)
+
+        val r = triagem().consultar(consulta) as ResultadoTriagem.Respondido
+
+        assertTrue(r.avisoAmarelo)
+        assertTrue(r.alertaVermelho)
+        assertTrue(r.resposta is Resposta.Seguranca)
+        assertEquals(0, gemini.chamadas)
+    }
+
+    @Test
+    fun `aviso preservado em SemInformacao`() = runTest {
+        decisions.resposta = classificacaoTeste(sistema = "motor_ignicao", confianca = 0.45)
+        embedding.resposta = vetorSemCorrespondencia
+
+        val r = triagem().consultar(consulta) as ResultadoTriagem.SemInformacao
+
+        assertTrue(r.avisoAmarelo)
+    }
+
+    @Test
+    fun `aviso preservado em Erro de busca e de geracao`() = runTest {
+        decisions.resposta = classificacaoTeste(sistema = "motor_ignicao", confianca = 0.45)
+        embedding.erro = IOException("rede")
+        val busca = triagem().consultar(consulta) as ResultadoTriagem.Erro
+        assertEquals(Etapa.BUSCA, busca.etapa)
+        assertTrue(busca.avisoAmarelo)
+
+        embedding.erro = null
+        gemini.erro = IOException("rede")
+        val geracao = triagem().consultar(consulta) as ResultadoTriagem.Erro
+        assertEquals(Etapa.GERACAO, geracao.etapa)
+        assertTrue(geracao.avisoAmarelo)
+    }
+
+    @Test
+    fun `caso barulho estranho gera aviso, alerta pelo registro critico e sem gemini`() = runTest {
+        // Valores reais do log: fora_de_escopo 0,4886, noul 0,4255, freios-01 crítico.
+        decisions.resposta =
+            classificacaoTeste(sistema = FORA_DE_ESCOPO, confianca = 0.4886, noul = 0.4255)
+        val freios01 = registroTeste(
+            "freios-01", sistema = "freios", critico = true, embedding = vetorComum,
+        )
+
+        val r = triagem(listOf(freios01)).consultar(consulta) as ResultadoTriagem.Respondido
+
+        assertTrue(r.avisoAmarelo)
+        assertTrue(r.alertaVermelho)
+        assertEquals(0, gemini.chamadas)
+    }
+
     // ---- Diagnóstico ----
 
     @Test

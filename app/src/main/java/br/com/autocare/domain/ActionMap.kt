@@ -10,6 +10,9 @@ object ActionMap {
     fun encerraForaDeEscopo(c: Classificacao): Boolean =
         c.sistema == FORA_DE_ESCOPO && c.confiancaSistema >= LIMIAR_FORA_DE_ESCOPO
 
+    /** Confiança do sistema < 0,6 (inclusive `fora_de_escopo` que seguiu o fluxo): pede detalhes (FR-007). */
+    fun avisoAmarelo(c: Classificacao): Boolean = c.confiancaSistema < LIMIAR_CONFIANCA
+
     /**
      * Sinais da classificação (FR-006, FR-010a): `noul` >= 0,5 OU sistema crítico com
      * confiança >= 0,6. Usa sempre o `noul` (P(sim)), nunca o `confidence` do bloqueio.

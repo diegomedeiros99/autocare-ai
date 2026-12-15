@@ -30,6 +30,10 @@
     <string name="possiveis_causas">Possíveis causas</string>
     <string name="item_causa">• %1$s</string>
 
+    <!-- US4: aviso amarelo -->
+    <string name="aviso_titulo">Precisamos de mais detalhes</string>
+    <string name="aviso_texto">Não deu para identificar bem o sistema afetado. Para uma orientação melhor, conte quando o problema acontece, que tipo de ruído aparece e se alguma luz acendeu no painel.</string>
+
     <!-- US3: fora do domínio -->
     <string name="fora_de_escopo">Esta pergunta não parece ser sobre manutenção de veículos. Descreva um sintoma do carro, como um ruído, uma luz no painel ou um comportamento ao dirigir.</string>
 

@@ -229,21 +229,21 @@ Regras gerais para todas as tarefas:
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T040 [P] [US4] Acrescentar a `test/domain/ActionMapTest.kt`, para `avisoAmarelo` (data-model.md `Classificacao.confiancaSistema`):
+- [X] T040 [P] [US4] Acrescentar a `test/domain/ActionMapTest.kt`, para `avisoAmarelo` (data-model.md `Classificacao.confiancaSistema`):
   - 0,45 → aviso;
   - 0,60 → sem aviso;
   - `fora_de_escopo` 0,40 → aviso.
-- [ ] T041 [P] [US4] Acrescentar a `test/domain/TriagemTest.kt`:
+- [X] T041 [P] [US4] Acrescentar a `test/domain/TriagemTest.kt`:
   - confiança 0,45 → `avisoAmarelo = true` e `FakeGemini` chamado;
   - 0,45 + `noul` 0,90 → aviso e alerta juntos;
   - aviso preservado em `SemInformacao` e `Erro`.
 
 ### Implementation for User Story 4
 
-- [ ] T042 [US4] Implementar `ActionMap.avisoAmarelo` em `main/domain/ActionMap.kt` e propagar o sinal em `main/domain/Triagem.kt` para `Respondido`, `SemInformacao` e `Erro`. Fazer T040 e T041 passarem.
-- [ ] T043 [P] [US4] Adicionar a `app/src/main/res/values/strings.xml` o texto fixo do aviso: pedir detalhes de quando ocorre, ruído e luz no painel.
-- [ ] T044 [US4] Em `main/ui/ConsultaScreen.kt`, bloco 5: aviso amarelo com `ic_warning` e cores de aviso, mostrado junto com o resultado e com o alerta vermelho quando os dois estiverem ativos.
-- [ ] T045 [US4] Rodar `./gradlew testDebugUnitTest`.
+- [X] T042 [US4] Implementar `ActionMap.avisoAmarelo` em `main/domain/ActionMap.kt` e propagar o sinal em `main/domain/Triagem.kt` para `Respondido`, `SemInformacao` e `Erro`. Fazer T040 e T041 passarem.
+- [X] T043 [P] [US4] Adicionar a `app/src/main/res/values/strings.xml` o texto fixo do aviso: pedir detalhes de quando ocorre, ruído e luz no painel.
+- [X] T044 [US4] Em `main/ui/ConsultaScreen.kt`, bloco 5: aviso amarelo com `ic_warning` e cores de aviso, mostrado junto com o resultado e com o alerta vermelho quando os dois estiverem ativos.
+- [X] T045 [US4] Rodar `./gradlew testDebugUnitTest`.
 
 **Checkpoint**: consultas incertas pedem mais detalhes sem bloquear o usuário.
 
