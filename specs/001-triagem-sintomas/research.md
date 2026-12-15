@@ -55,7 +55,53 @@ documentação oficial em ai.google.dev, consultada em 2026-12-14) e via MCP Sti
   `LIMIAR_SIMILARIDADE` em `domain/`.
 - **Rationale**: decisão do usuário (P2 = C): número vem de medição, não de chute.
 - **Até a calibração**: o Retriever recebe o limiar por parâmetro; os testes usam valores fixos.
-- **Resultado**: _pendente (preenchido pela tarefa de calibração)_.
+- **Resultado** (2026-12-15, `scripts/calibrar_similaridade.py`, 17 sintomas "dentro" e 10
+  "fora"): **`LIMIAR_SIMILARIDADE = 0.74`**.
+
+  | Grupo de teste | Faixa de similaridade do melhor registro | Extremo |
+  |----------------|------------------------------------------|---------|
+  | dentro (17)    | 0,7801 a 0,8534                          | menor: "a água do radiador some e não vejo vazamento" → arrefecimento-02, 0,7801 |
+  | fora (10)      | 0,5613 a 0,6964                          | maior: "o farol do carro está queimado" → eletrica_bateria-02, 0,6964 |
+
+  | Tipo   | Sintoma de teste                                        | Melhor registro      | Similaridade |
+  |--------|---------------------------------------------------------|----------------------|--------------|
+  | dentro | chiado agudo quando piso no freio                       | freios-01            | 0,7998 |
+  | dentro | o pedal do freio está afundando e mole                  | freios-02            | 0,7931 |
+  | dentro | o volante treme quando eu freio                         | freios-03            | 0,7950 |
+  | dentro | o marcador de temperatura do motor está subindo muito   | arrefecimento-01     | 0,8025 |
+  | dentro | a água do radiador some e não vejo vazamento            | arrefecimento-02     | 0,7801 |
+  | dentro | acendeu a luz do óleo no painel                         | lubrificacao-01      | 0,7895 |
+  | dentro | passou do prazo de trocar o óleo                        | lubrificacao-04 (esperado lubrificacao-02) | 0,8011 |
+  | dentro | tem mancha de óleo no chão da garagem embaixo do carro  | lubrificacao-03      | 0,7843 |
+  | dentro | troca de óleo atrasada e eu rodo muito em trânsito pesado | lubrificacao-04    | 0,8004 |
+  | dentro | passou do prazo de trocar o óleo do meu Onix            | lubrificacao-05      | 0,8192 |
+  | dentro | de manhã cedo o carro custa a pegar                     | motor_ignicao-01     | 0,8050 |
+  | dentro | o motor engasga quando eu acelero                       | motor_ignicao-02     | 0,8337 |
+  | dentro | luz da injeção acendeu no painel                        | motor_ignicao-03     | 0,8000 |
+  | dentro | barulho de pancada na suspensão ao passar em buraco     | direcao_suspensao-01 | 0,8239 |
+  | dentro | o carro está puxando para a direita                     | direcao_suspensao-02 | 0,8134 |
+  | dentro | o motor de partida gira bem devagar ao dar a partida    | eletrica_bateria-01  | 0,8534 |
+  | dentro | a luz da bateria acende com o carro andando             | eletrica_bateria-02  | 0,8307 |
+  | fora   | o ar-condicionado não está gelando                      | arrefecimento-01     | 0,6709 |
+  | fora   | o vidro elétrico da porta travou                        | eletrica_bateria-01  | 0,6416 |
+  | fora   | o rádio do carro está sem som                           | freios-01            | 0,6372 |
+  | fora   | o pneu furou na estrada                                 | direcao_suspensao-01 | 0,6562 |
+  | fora   | a trava elétrica das portas não funciona                | eletrica_bateria-01  | 0,6436 |
+  | fora   | o limpador de para-brisa parou de funcionar             | freios-01            | 0,6154 |
+  | fora   | o farol do carro está queimado                          | eletrica_bateria-02  | 0,6964 |
+  | fora   | a buzina não toca                                       | direcao_suspensao-01 | 0,6411 |
+  | fora   | qual a receita de bolo de cenoura                       | lubrificacao-05      | 0,5613 |
+  | fora   | como vai estar a previsão do tempo amanhã               | motor_ignicao-01     | 0,5700 |
+
+  - **Justificativa**: as faixas não se sobrepõem (menor "dentro" 0,7801 > maior "fora"
+    0,6964). O ponto médio é 0,7383, arredondado para 0,74 por decisão do usuário. A margem fica
+    em cerca de 0,04 para cada lado.
+  - **Observação**: o caso "passou do prazo de trocar o óleo" recuperou lubrificacao-04 (Perfil)
+    em vez de lubrificacao-02 (Genérica). As duas são variantes do mesmo grupo `troca_oleo`. Isso
+    não é erro de recuperação: o Retriever troca o melhor registro pela variante compatível do
+    grupo conforme modelo e uso severo (ADR 0002, data-model.md "Compatibilidade"), e com
+    OUTRO/sem uso severo o escolhido volta a ser lubrificacao-02.
+  - Constante em `app/src/main/java/br/com/autocare/domain/LimiarSimilaridade.kt`.
 
 ## R5. Conteúdo da resposta com alerta vermelho (FR-012)
 
