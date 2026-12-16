@@ -2,6 +2,21 @@
 
 App Android de triagem de sintomas automotivos. O usuário descreve o que o carro está apresentando; o app classifica o sintoma com o Gemini Decisions (sistema e urgência), busca o trecho mais próximo numa base técnica por similaridade de embeddings (RAG) e gera uma resposta curta que cita a fonte e a camada (Específica, Perfil ou Genérica). Sintomas graves (freios, direção, superaquecimento) disparam um alerta vermelho, sem sugestão de reparo caseiro.
 
+## Telas do app
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/imagens/tela-onix-especifica.png" width="220" alt="Resposta da camada Específica para o Onix"><br>Resposta da camada Específica (manual do Onix)</td>
+    <td align="center"><img src="docs/imagens/tela-uso-severo.png" width="220" alt="Resposta com nota de uso severo"><br>Uso severo ligado: nota extra com a fonte</td>
+    <td align="center"><img src="docs/imagens/tela-alerta-freio.png" width="220" alt="Alerta vermelho de freio"><br>Alerta vermelho: sintoma de freio</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/imagens/tela-aviso-amarelo.png" width="220" alt="Aviso amarelo pedindo mais detalhes"><br>Aviso amarelo: sintoma vago, pede detalhes</td>
+    <td align="center"><img src="docs/imagens/tela-fora-escopo.png" width="220" alt="Pergunta fora de escopo"><br>Pergunta fora de escopo</td>
+    <td></td>
+  </tr>
+</table>
+
 ## Onde está cada conceito da disciplina
 
 | Conceito da disciplina | Onde está no repositório |
@@ -38,6 +53,9 @@ App Android de triagem de sintomas automotivos. O usuário descreve o que o carr
 ```
 
 No Windows (PowerShell), use `gradlew.bat` no lugar de `./gradlew`.
+
+<img src="docs/imagens/relatorio-testes.png" width="600" alt="Relatório dos testes unitários: 87 testes, 0 falhas"><br>
+Relatório dos testes unitários: 87 testes, 0 falhas.
 
 ## Vídeo de apresentação
 
