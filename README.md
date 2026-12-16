@@ -57,6 +57,10 @@ No Windows (PowerShell), use `gradlew.bat` no lugar de `./gradlew`.
 <img src="docs/imagens/relatorio-testes.png" width="600" alt="Relatório dos testes unitários: 87 testes, 0 falhas"><br>
 Relatório dos testes unitários: 87 testes, 0 falhas.
 
+## Limitação conhecida
+
+A calibração do limiar de similaridade não incluiu frases vagas. Para "barulho estranho", o app recupera o registro `freios-01` com similaridade 0,7407, só 0,0007 acima do limiar de 0,74. Por isso mostra "Sistema não identificado" com conteúdo de freio (tela do aviso amarelo acima). O resultado é seguro, porque encaminha à oficina, mas a correspondência é fraca. Detalhes e trabalho futuro na seção R4 de [`specs/001-triagem-sintomas/research.md`](specs/001-triagem-sintomas/research.md).
+
 ## Vídeo de apresentação
 
 [Assista no YouTube](https://youtu.be/TSzJyPN_NeA)
